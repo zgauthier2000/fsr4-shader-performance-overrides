@@ -177,6 +177,19 @@ static bool AskYes(const char* q, bool dflt) {
     if (!fgets(in, sizeof(in), stdin) || in[0] == '\n' || in[0] == '\r') return dflt;
     return in[0] == 'y' || in[0] == 'Y';
 }
+// (build 5, 2026-11-14) the release page of a download link (".../releases/download/<tag>/<file>" -> ".../releases/tag/<tag>"), opened in the default browser
+// (shell32 loaded at run time, so the build needs no new library; under Wine this goes to winebrowser / xdg-open)
+static bool OpenReleasePage(const char* url) {
+    char page[600]; const char* d = strstr(url, "/releases/download/");
+    if (d) { const char* tag = d + strlen("/releases/download/"); const char* e = strchr(tag, '/'); int n = e ? (int)(e - tag) : (int)strlen(tag);
+             snprintf(page, sizeof(page), "%.*s/releases/tag/%.*s", (int)(d - url), url, n, tag); }
+    else snprintf(page, sizeof(page), "%s", url);
+    if (strncmp(page, "https://github.com/", 19)) return false;      // only the project's own pages
+    HMODULE sh = LoadLibraryA("shell32.dll"); if (!sh) return false;
+    typedef HINSTANCE (WINAPI *SE)(HWND, LPCSTR, LPCSTR, LPCSTR, LPCSTR, INT); SE se = (SE)(void*)GetProcAddress(sh, "ShellExecuteA");
+    return se && (INT_PTR)se(NULL, "open", page, NULL, NULL, SW_SHOWNORMAL) > 32;
+}
+
 static void WaitEnter(void) { char in[8]; printf("\nPress Enter to close."); fflush(stdout); fgets(in, sizeof(in), stdin); }
 static char tests_version[64] = KIT_PACK_VERSION;
 static bool night_wanted_flag = false, update_too_old = false, night_given = false;      // night_given: --all-nighter, or already agreed
@@ -247,7 +260,13 @@ static bool UpdateStep(bool check, bool asks, const char* os, const char* mode, 
             if (c.message[0]) printf("From the project: %s\n\n", c.message);
             if (c.prog_build > KIT_BUILD) {
                 too_old = c.prog_min > KIT_BUILD;
-                static bool told; if (!told || too_old) printf("%s of the kit program is available (%s).\n%s%s%sDownload: %s\n\n", too_old ? "A new version is needed: this one can't run the current tests. The new version" : "A new version", c.prog_ver, c.prog_note, c.prog_note[0] ? "\n" : "", "", c.prog_url);
+                static bool told;
+                if (!told || too_old) {      // (build 5, 2026-11-14) framed, and a question the first time, so it is not lost above the next question (a tester saw only the songs one)
+                    printf("========================================================================\n");
+                    printf("%s of the kit program is available (%s).\n%s%s%sDownload: %s\n", too_old ? "A new version is needed: this one can't run the current tests. The new version" : "A NEW VERSION", c.prog_ver, c.prog_note, c.prog_note[0] ? "\n" : "", "", c.prog_url);
+                    printf("========================================================================\n\n");
+                    if (asks && !told && AskYes("Open its download page in your web browser now?", true)) printf(OpenReleasePage(c.prog_url) ? "Opened. This kit carries on meanwhile.\n\n" : "Could not open a browser here: the link is above.\n\n");
+                }
                 told = true;
             }
             if (!too_old && c.pack_url[0] && c.pack_serial > have) {
