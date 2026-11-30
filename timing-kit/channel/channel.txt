@@ -1,23 +1,23 @@
 fsr4-kit-channel 1
-serial 38
-pack.windows.serial 38
-pack.windows.version 2026-11-20bw
-pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-11-20bw.pack
-pack.windows.size 72279941
-pack.windows.sha256 b8449d7cfb87d82d6e35b2e2fb25238ae6ad8b624e107a5694a77f034be146ce
+serial 39
+pack.windows.serial 39
+pack.windows.version 2026-11-30aw
+pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-11-30aw.pack
+pack.windows.size 74625911
+pack.windows.sha256 0347a96ea756f562398236035b45af4eda83bd117bb49265b22e4fc3493e6901
 pack.windows.min_build 4
 pack.windows.busy none
-pack.windows.passes lt131-test,lt159-test,lt160-test,lt163-test,lt164-test,lt167-test,lt168-test,lt169-test,lt170-test,lt171-test
-pack.linux.serial 38
-pack.linux.version 2026-11-20bl
-pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-11-20bl.pack
-pack.linux.size 72279941
-pack.linux.sha256 e7a28174b61e0d7e281b50830e9e7787f0b9be51b0c8bb2923e6860c53c622ca
+pack.windows.passes lt131-test,lt159-test,lt160-test,lt163-test,lt164-test,lt167-test,lt168-test,lt169-test,lt170-test,lt171-test,lt172-test,lt173-test
+pack.linux.serial 39
+pack.linux.version 2026-11-30al
+pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-11-30al.pack
+pack.linux.size 74625911
+pack.linux.sha256 a065d05511ecb67bfa8f3366bb41272a49b8014a1b016c2ba524bc81656d9a01
 pack.linux.min_build 4
 pack.linux.busy none
-pack.linux.passes lt131-test,lt159-test,lt160-test,lt163-test,lt164-test,lt167-test,lt168-test,lt169-test,lt170-test,lt171-test
-pack.windows.note New: lt171-test: timing probe of the Lite lossy test build that picks its fastest shader form per system (Windows / Linux) and the skipped-frame shader choice on Windows (picture not meaningful); compare lt171-test with lt170-test on Windows and with lt169-test on Linux. Other tests as before.
-pack.linux.note New: lt171-test: timing probe of the Lite lossy test build that picks its fastest shader form per system (Windows / Linux) and the skipped-frame shader choice on Windows (picture not meaningful); compare lt171-test with lt170-test on Windows and with lt169-test on Linux. Other tests as before.
+pack.linux.passes lt131-test,lt159-test,lt160-test,lt163-test,lt164-test,lt167-test,lt168-test,lt169-test,lt170-test,lt171-test,lt172-test,lt173-test
+pack.windows.note New: lt172-test and lt173-test: timing probes of two test builds (picture not meaningful); compare lt172-test with lt135-test and lt131-test or lt129-test, and lt173-test with 1-amd-shaders. Their Ultra Performance rows are not meant to be compared. Other tests as before.
+pack.linux.note New: lt172-test and lt173-test: timing probes of two test builds (picture not meaningful); compare lt172-test with lt135-test and lt131-test or lt129-test, and lt173-test with 1-amd-shaders. Their Ultra Performance rows are not meant to be compared. Other tests as before.
 music.serial 4
 music.version 2026-11-14
 music.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/music-2026-11-14.zip
@@ -32,4 +32,4 @@ program.linux.version 2026-11-14
 program.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-linux-2026-11-14.tar.gz
 program.note This version can also time FSR 4 for Vulkan games (on RX 6000 and RX 7000 cards), shows a progress bar with the time left, and brings three new songs.
 message Kit 2026-11-14 is the newest version. If yours is older, the new tests (Vulkan and more) need it: https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/tag/timing-kit-2026-11-14
-sig 9cb38a6fb6aa13d681f8b2277a11071e407d726e353bb32b2ba6d4ac7cf0b4579f0b35d7588a41895a0d6c1ed42c6f201d2394da5820b8c8221cda01fdd05509
+sig 662a4eba9989eb6e1a55217d9bb4aacba4266bc61bd75b39978092abac8f682b71ce7d7030cf50567f51702b3739cf21c04babb79b3532d940887acd748f4c08
