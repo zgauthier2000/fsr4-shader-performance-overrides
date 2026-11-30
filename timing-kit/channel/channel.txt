@@ -1,23 +1,23 @@
 fsr4-kit-channel 1
-serial 39
-pack.windows.serial 39
-pack.windows.version 2026-11-30aw
-pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-11-30aw.pack
-pack.windows.size 74625911
-pack.windows.sha256 0347a96ea756f562398236035b45af4eda83bd117bb49265b22e4fc3493e6901
+serial 40
+pack.windows.serial 40
+pack.windows.version 2026-11-30bw
+pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-11-30bw.pack
+pack.windows.size 74588316
+pack.windows.sha256 73a81646a5755ab86254c96dfa471317445621c0cf84760b89d9e0c09cd8ae13
 pack.windows.min_build 4
 pack.windows.busy none
-pack.windows.passes lt131-test,lt159-test,lt160-test,lt163-test,lt164-test,lt167-test,lt168-test,lt169-test,lt170-test,lt171-test,lt172-test,lt173-test
-pack.linux.serial 39
-pack.linux.version 2026-11-30al
-pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-11-30al.pack
-pack.linux.size 74625911
-pack.linux.sha256 a065d05511ecb67bfa8f3366bb41272a49b8014a1b016c2ba524bc81656d9a01
+pack.windows.passes lt131-test,lt159-test,lt160-test,lt163-test,lt164-test,lt167-test,lt168-test,lt169-test,lt170-test,lt171-test,lt174-test,lt175-test
+pack.linux.serial 40
+pack.linux.version 2026-11-30bl
+pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-11-30bl.pack
+pack.linux.size 74588316
+pack.linux.sha256 5043934d7e90ab9d05b0062a7af5b9491c724b4b96cce91d04169d9090347217
 pack.linux.min_build 4
 pack.linux.busy none
-pack.linux.passes lt131-test,lt159-test,lt160-test,lt163-test,lt164-test,lt167-test,lt168-test,lt169-test,lt170-test,lt171-test,lt172-test,lt173-test
-pack.windows.note New: lt172-test and lt173-test: timing probes of two test builds (picture not meaningful); compare lt172-test with lt135-test and lt131-test or lt129-test, and lt173-test with 1-amd-shaders. Their Ultra Performance rows are not meant to be compared. Other tests as before.
-pack.linux.note New: lt172-test and lt173-test: timing probes of two test builds (picture not meaningful); compare lt172-test with lt135-test and lt131-test or lt129-test, and lt173-test with 1-amd-shaders. Their Ultra Performance rows are not meant to be compared. Other tests as before.
+pack.linux.passes lt131-test,lt159-test,lt160-test,lt163-test,lt164-test,lt167-test,lt168-test,lt169-test,lt170-test,lt171-test,lt174-test,lt175-test
+pack.windows.note New: lt174-test and lt175-test replace lt172-test and lt173-test: timing probes of two test builds with a faster auto-exposure step (picture not meaningful); compare lt174-test with lt135-test and lt131-test or lt129-test, and lt175-test with 1-amd-shaders. Their Ultra Performance rows are not meant to be compared. Other tests as before.
+pack.linux.note New: lt174-test and lt175-test replace lt172-test and lt173-test: timing probes of two test builds with a faster auto-exposure step (picture not meaningful); compare lt174-test with lt135-test and lt131-test or lt129-test, and lt175-test with 1-amd-shaders. Their Ultra Performance rows are not meant to be compared. Other tests as before.
 music.serial 4
 music.version 2026-11-14
 music.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/music-2026-11-14.zip
@@ -32,4 +32,4 @@ program.linux.version 2026-11-14
 program.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-linux-2026-11-14.tar.gz
 program.note This version can also time FSR 4 for Vulkan games (on RX 6000 and RX 7000 cards), shows a progress bar with the time left, and brings three new songs.
 message Kit 2026-11-14 is the newest version. If yours is older, the new tests (Vulkan and more) need it: https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/tag/timing-kit-2026-11-14
-sig 662a4eba9989eb6e1a55217d9bb4aacba4266bc61bd75b39978092abac8f682b71ce7d7030cf50567f51702b3739cf21c04babb79b3532d940887acd748f4c08
+sig 1c4cea4441199c9c524e41f83bb917992a5012c044fd7f2a826dadff4111bbb2c76271fdb6cc11438c7e26f661f6b66770e299cb1e03ca1eac096db68063c607
