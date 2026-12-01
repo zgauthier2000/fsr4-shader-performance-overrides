@@ -1,8 +1,8 @@
 # Downloads of the release files
 
-**Total downloads: 37,907**
+**Total downloads: 38,471**
 
-Updated 2026-11-30 16:52 UTC; counted since 2026-10-11 22:32 UTC. Files that were replaced before then are not in it. Since counting began: 24,640 downloads in 49.8 days, 495 per 24 hours on average.
+Updated 2026-12-01 23:49 UTC; counted since 2026-10-11 22:32 UTC. Files that were replaced before then are not in it. Since counting began: 25,204 downloads in 51.1 days, 494 per 24 hours on average.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="downloads-dark.svg">
@@ -15,6 +15,7 @@ One line per day (UTC), from that day's last reading. "Added" is what came in si
 
 | Day | Read at | Total | Added | Hours covered | Added: DLLs, desktop | Added: DLLs, integrated | Added: Windows kit | Added: Linux kit | Added: reference frames |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-01 | 23:49 | 38,471 | 564 | 30.9 | 339 | 109 | 9 | 14 | 0 | 1 |
 | 2026-11-30 | 16:52 | 37,907 | 445 | 26.6 | 311 | 102 | 3 | 2 | 0 | 0 |
 | 2026-11-29 | 14:13 | 37,462 | 392 | 24.1 | 279 | 92 | 1 | 1 | 3 | 0 |
 | 2026-11-28 | 14:10 | 37,070 | 429 | 23.1 | 301 | 93 | 2 | 3 | 0 | 0 |
@@ -73,29 +74,30 @@ The five columns on the right do not add up to "Added": checksum files and other
 
 | Kind of download | Downloads | Of these, in files since replaced |
 |---|---|---|
-| DLLs: desktop cards and other | 25,037 | 0 |
-| DLLs: integrated graphics | 7,540 | 0 |
-| Music | 28 | 0 |
+| DLLs: desktop cards and other | 25,376 | 0 |
+| DLLs: integrated graphics | 7,649 | 0 |
+| Music | 29 | 0 |
 | Reference frames | 14 | 0 |
-| Timing kit: Linux | 363 | 0 |
-| Timing kit: Windows | 1,990 | 0 |
+| Timing kit: Linux | 377 | 0 |
+| Timing kit: Windows | 1,999 | 0 |
 
 | Archive, by graphics (since `dll-2026-10-22`, .zip and .7z together) | Downloads |
 |---|---|
-| RX 7000 (rx7000) | 3,862 |
-| RX 6000 (rx6000) | 3,550 |
-| Integrated RDNA 3, GeForce, Arc, others (igpu rdna3) | 2,398 |
-| Steam Deck, 680M, older integrated (igpu rdna2) | 2,098 |
+| RX 7000 (rx7000) | 4,078 |
+| RX 6000 (rx6000) | 3,655 |
+| Integrated RDNA 3, GeForce, Arc, others (igpu rdna3) | 2,440 |
+| Steam Deck, 680M, older integrated (igpu rdna2) | 2,162 |
 
 | Release | Downloads | Of these, in files since replaced |
 |---|---|---|
-| `dll-2026-11-22` | 2,555 | 0 |
-| `music-2026-11-14` | 94 | 0 |
-| `timing-kit-2026-11-14` | 502 | 0 |
+| `beta-lossy-2026-12-01` | 17 | 0 |
+| `dll-2026-11-22` | 2,932 | 0 |
+| `music-2026-11-14` | 95 | 0 |
+| `timing-kit-2026-11-14` | 597 | 0 |
 | `reference-scenes-1` | 19 | 0 |
-| `timing-kit-2026-11-11` | 239 | 0 |
+| `timing-kit-2026-11-11` | 242 | 0 |
 | `timing-kit-2026-11-06` | 268 | 0 |
-| `dll-2026-11-05` | 4,127 | 0 |
+| `dll-2026-11-05` | 4,130 | 0 |
 | `timing-kit-2026-11-03` | 308 | 0 |
 | `timing-kit-2026-11-02.14` | 82 | 0 |
 | `timing-kit-2026-11-02.9` | 18 | 0 |
@@ -118,7 +120,7 @@ The five columns on the right do not add up to "Added": checksum files and other
 | `timing-kit-2026-11-01.2` | 9 | 0 |
 | `timing-kit-2026-11-01` | 17 | 0 |
 | `timing-kit-2026-10-31.2` | 30 | 0 |
-| `dll-2026-11-01` | 1,302 | 0 |
+| `dll-2026-11-01` | 1,304 | 0 |
 | `timing-kit-2026-10-31` | 46 | 0 |
 | `timing-kit-2026-10-30.9` | 35 | 0 |
 | `timing-kit-2026-10-30.8` | 19 | 0 |
@@ -131,16 +133,16 @@ The five columns on the right do not add up to "Added": checksum files and other
 | `timing-kit-2026-10-30` | 17 | 0 |
 | `timing-kit-2026-10-29.2` | 60 | 0 |
 | `timing-kit-2026-10-29` | 38 | 0 |
-| `dll-2026-10-29` | 1,487 | 0 |
+| `dll-2026-10-29` | 1,490 | 0 |
 | `timing-kit-2026-10-28.2` | 58 | 0 |
 | `timing-kit-2026-10-28` | 22 | 0 |
 | `timing-kit-2026-10-25.2` | 85 | 0 |
 | `timing-kit-2026-10-25` | 14 | 0 |
 | `timing-kit-2026-10-24` | 73 | 0 |
 | `timing-kit-2026-10-22` | 77 | 0 |
-| `dll-2026-10-22` | 3,377 | 0 |
+| `dll-2026-10-22` | 3,434 | 0 |
 | `timing-kit-2026-10-19` | 150 | 0 |
-| `dll-2026-10-19` | 1,812 | 0 |
+| `dll-2026-10-19` | 1,814 | 0 |
 | `timing-kit-2026-10-18.3` | 88 | 0 |
 | `timing-kit-2026-10-18.2` | 38 | 0 |
 | `timing-kit-2026-10-18` | 57 | 0 |
@@ -164,13 +166,13 @@ The five columns on the right do not add up to "Added": checksum files and other
 | `dll-2026-10-11.6` | 76 | 0 |
 | `dll-2026-10-11.5` | 329 | 0 |
 | `dll-2026-10-11.4` | 429 | 0 |
-| `dll-2026-10-11.3` | 494 | 0 |
+| `dll-2026-10-11.3` | 495 | 0 |
 | `dll-2026-10-11.2` | 200 | 0 |
 | `dll-2026-10-11` | 118 | 0 |
 | `dll-2026-10-10` | 608 | 0 |
 | `dll-2026-10-09` | 769 | 0 |
-| `dll-2026-10-07` | 6,101 | 0 |
-| `dll-2026-10-06.6` | 4,185 | 0 |
+| `dll-2026-10-07` | 6,103 | 0 |
+| `dll-2026-10-06.6` | 4,186 | 0 |
 | `dll-2026-10-06.5` | 89 | 0 |
 | `dll-2026-10-06.4` | 45 | 0 |
 | `dll-2026-10-06.3` | 77 | 0 |
@@ -188,4 +190,4 @@ The five columns on the right do not add up to "Added": checksum files and other
 | `dll-2026-10-04` | 52 | 0 |
 | `dll-2026-10-03` | 164 | 0 |
 
-All files: 37,907. `downloads.csv` has a line for every day a file's count changed; `runs.csv` has the totals of every run.
+All files: 38,471. `downloads.csv` has a line for every day a file's count changed; `runs.csv` has the totals of every run.
