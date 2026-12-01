@@ -1,23 +1,23 @@
 fsr4-kit-channel 1
-serial 42
-pack.windows.serial 42
-pack.windows.version 2026-12-01w
-pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-01w.pack
-pack.windows.size 63710875
-pack.windows.sha256 b04381e711496bc4bcc743d0bea707b71ec6da44bf027d33872843b6ffe4366f
+serial 43
+pack.windows.serial 43
+pack.windows.version 2026-12-01bw
+pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-01bw.pack
+pack.windows.size 63856783
+pack.windows.sha256 5de51b8c59b2fd60c9eed9e860a04215bd8596529b2324f8ed5f3604561293b0
 pack.windows.min_build 4
 pack.windows.busy none
-pack.windows.passes lt131-test,lt171-test,lt174-test,lt176-test,lt177-test,lt178-test,lt179-test
-pack.linux.serial 42
-pack.linux.version 2026-12-01l
-pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-01l.pack
-pack.linux.size 63710875
-pack.linux.sha256 5310c4e49bc77d0a294697361d19819c4ced414b4550df65b8989a01d22c63c9
+pack.windows.passes lt131-test,lt171-test,lt174-test,lt176-test,lt177-test,lt178-test,lt179-test,lt180-test
+pack.linux.serial 43
+pack.linux.version 2026-12-01bl
+pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-01bl.pack
+pack.linux.size 63856783
+pack.linux.sha256 a4273fff1582ee9301fa862831d721c6b659e38916005ba5189953509119d1a6
 pack.linux.min_build 4
 pack.linux.busy none
-pack.linux.passes lt131-test,lt171-test,lt174-test,lt176-test,lt177-test,lt178-test,lt179-test
-pack.windows.note New: lt179-test: timing probe of a test build (picture not meaningful); it differs from lt174-test only at 1080p and 1280x800, compare lt179-test with lt174-test there. Its Ultra Performance rows are not meant to be compared. Other tests as before.
-pack.linux.note New: lt179-test: timing probe of a test build (picture not meaningful); it differs from lt174-test only at 1080p and 1280x800, compare lt179-test with lt174-test there. Its Ultra Performance rows are not meant to be compared. Other tests as before.
+pack.linux.passes lt131-test,lt171-test,lt174-test,lt176-test,lt177-test,lt178-test,lt179-test,lt180-test
+pack.windows.note New: lt180-test: timing probe of a test build (picture not meaningful); it differs from lt178-test mainly at 1080p and 1280x800, compare lt180-test with lt178-test. Its Ultra Performance rows are not meant to be compared. Other tests as before.
+pack.linux.note New: lt180-test: timing probe of a test build (picture not meaningful); it differs from lt178-test mainly at 1080p and 1280x800, compare lt180-test with lt178-test. Its Ultra Performance rows are not meant to be compared. Other tests as before.
 music.serial 5
 music.version 2026-11-24
 music.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/music-2026-11-24.zip
@@ -32,4 +32,4 @@ program.linux.version 2026-11-14
 program.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-linux-2026-11-14.tar.gz
 program.note This version can also time FSR 4 for Vulkan games (on RX 6000 and RX 7000 cards), shows a progress bar with the time left, and brings three new songs.
 message Kit 2026-11-14 is the newest version. If yours is older, the new tests (Vulkan and more) need it: https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/tag/timing-kit-2026-11-14
-sig 0c433aac21d6eb97b1754b728f4ee3b880212744390dcdabdf6a247fe69efc3bd195cf9bfab5ef8f27066a4a1d98fb932425be86f61a0e18bfec507db729e204
+sig 20a70b49353202d1fb358844e39b832a1913ed22b1d3bde0f9c628de523bb5a265b8e301bc63cbdf7ec5f6c3ee12d1ec18761edc09d160732d34d899cac85d00
