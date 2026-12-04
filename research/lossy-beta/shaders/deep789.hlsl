@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// BETA, NOT RECOMMENDED TO BUILD ON: developers, please do not base other projects on this. It may change or be removed without notice until it is out of beta.
+// BETA: code, shaders, weights, file layout, settings and names may still change until it is out of beta.
 // Deep.hlsl (2026-12-01): 4.1.1 deep passes 7, 8, 9 (PASS) rewritten, output byte-identical to AMD's; S = threads per cell (1, 2, 4), each takes 1/S of the output channels of every layer, exchanged through groupshared memory
 ByteAddressBuffer W : register(t18); RWByteAddressBuffer M : register(u11);
 #if PASS == 7

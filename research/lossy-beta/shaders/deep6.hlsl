@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// BETA, NOT RECOMMENDED TO BUILD ON: developers, please do not base other projects on this. It may change or be removed without notice until it is out of beta.
+// BETA: code, shaders, weights, file layout, settings and names may still change until it is out of beta.
 // Deep6.hlsl (2026-12-01): 4.1.1 pass 6 (2x2 stride-2 convolution, 32 -> 64 channels) with S threads per cell, each 1/S of the output channels; output byte-identical to AMD's
 ByteAddressBuffer W : register(t18); RWByteAddressBuffer M : register(u11);
 #ifndef S

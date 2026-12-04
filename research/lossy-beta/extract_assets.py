@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-or-later
-# BETA, NOT RECOMMENDED TO BUILD ON: developers, please do not base other projects on this. It may change or be removed without notice until it is out of beta.
+# BETA: code, shaders, weights, file layout, settings and names may still change until it is out of beta.
 #
 # extract_assets.py <AMD FSR 4.1.1 amd_fidelityfx_upscaler_dx12.dll> <this project's 4.1.2l-exact DLL> <out dir>
 # Copies the unmodified pieces listed in assets.tsv (AMD's compute shaders and network weights) out of the two DLLs, checked by SHA-256, so that none of them
