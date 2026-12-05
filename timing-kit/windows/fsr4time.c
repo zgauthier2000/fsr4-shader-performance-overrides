@@ -560,7 +560,8 @@ static void CreateDevice(char* gpu, size_t gpu_len) {
 // occupancy effect a game showed (2026-10-11). Only the Lite test builds lt14 / lt15 / lt16 get such a second entry.
 #define BUSY_BYTES (192ull << 20)      // larger than the biggest Infinity Cache of RX 6000 / RX 7000 cards (128 MB)
 static bool busy = false;
-static char chan_busy[1024], chan_both[1024], chan_passes[1024];      // from the signed channel file of a downloaded pack: comma lists (see fsr4update.inc)
+static char chan_busy[1024], chan_both[1024], chan_passes[1024]; static bool chan_passes_auto = false;      // (2026-12-04) pack.<os>.passes_auto
+static int pass_total = 0, pass_done = 0; static ULONGLONG pass_t0 = 0; static double pass_est_ms = 0, pass_after_ms = 0; static ULONGLONG pass_ms = 0;      // the progress row during a per-pass round      // from the signed channel file of a downloaded pack: comma lists (see fsr4update.inc)
 static bool InList(const char* name, const char* list, bool prefix) {
     for (const char* l = list; *l; ) {
         const char* e = strchr(l, ','); const size_t n = e ? (size_t)(e - l) : strlen(l);
@@ -587,7 +588,7 @@ static void PresetSize(ffxFunctions* fx, uint32_t ow, uint32_t oh, uint32_t mode
     *rw = w; *rh = h; *phases = n;
 }
 // ---- per-pass timing (2026-11-02; FSR4TIME_PASSES=1, set by --passes and the all-nighter for a run of its own): a GPU timestamp before and after every dispatch the DLL records, by replacing Dispatch and
-// SetPipelineState in the command list's table. Moving scene, Balanced only. Lines T|name|size|even or odd frame|dispatch number|pipeline number|frames|groups x|y|z|mean us of the dispatch|mean us from its end to the next one's start. No R lines: the timestamps may disturb the totals.
+// SetPipelineState in the command list's table. Moving scene, Balanced (and since build 5 Performance) only. Lines T|name|size|even or odd frame|dispatch number|pipeline number|frames|groups x|y|z|mean us of the dispatch|mean us from its end to the next one's start. No R lines: the timestamps may disturb the totals.
 #define PT_MAX 48
 static bool pt_mode = false, pt_on = false; static int pt_n = 0, pt_cur = -1, pt_npipes = 0; static void* pt_pipes[64]; static ID3D12QueryHeap* pt_qh;
 static struct { int pipe; UINT x, y, z; } pt_d[PT_MAX];
@@ -616,6 +617,22 @@ static void PtInstall(void) {
     if (VirtualProtect(v, sizeof(*v), PAGE_READWRITE, &old)) { pt_real_dispatch = v->Dispatch; pt_real_pipe = v->SetPipelineState; v->Dispatch = PtDispatch; v->SetPipelineState = PtPipe; pt_real_barrier = v->ResourceBarrier; v->ResourceBarrier = PtBarrier; VirtualProtect(v, sizeof(*v), old, &old); }
     else { pt_mode = false; pt_drop[0] = 0; }
 }
+// (2026-11-15, program build 5) PtHook(true / false): the same hooks for the automatic per-pass sample (PassSample below), put in only around those calls and taken
+// out again, so the timed calls run unhooked as before. Not used when --passes or FSR4TIME_DROP already put them in.
+static bool PtHook(bool on) {
+    ID3D12GraphicsCommandListVtbl* v = (ID3D12GraphicsCommandListVtbl*)list->lpVtbl; DWORD old;
+    if (!VirtualProtect(v, sizeof(*v), PAGE_READWRITE, &old)) return false;
+    if (on) { pt_real_dispatch = v->Dispatch; pt_real_pipe = v->SetPipelineState; pt_real_barrier = v->ResourceBarrier; v->Dispatch = PtDispatch; v->SetPipelineState = PtPipe; v->ResourceBarrier = PtBarrier; }
+    else { v->Dispatch = pt_real_dispatch; v->SetPipelineState = pt_real_pipe; v->ResourceBarrier = pt_real_barrier; }
+    VirtualProtect(v, sizeof(*v), old, &old); return true;
+}
+// FSR4TIME_PSAMPLE=",name,name," (set by the main program for the timing runs: AMD's shaders, this card's own exact build, plain Lite and Lite exact): those DLLs get the sample
+static bool PSampleWanted(const char* name) {
+    const char* e = getenv("FSR4TIME_PSAMPLE"); char k[96];
+    if (!e || !e[0]) return false;
+    snprintf(k, sizeof(k), ",%s,", name); return strstr(e, k) != NULL;
+}
+#define PSAMPLE_N 30
 static bool size800 = false;      // the 1280x800 size: built-in graphics and all-nighter runs (set in main)
 static int RunOne(const char* name, bool quick) {
     char gpu[256];
@@ -663,9 +680,11 @@ static int RunOne(const char* name, bool quick) {
     // (2026-11-03, user: "add 800p size ... for the deck") 1280x800 Balanced (render 754x472: output / 1.7 rounded up to even, as the three above) on built-in graphics
     // (the Steam Deck's screen size, and the 1080p size class's in-between case) and in every all-nighter run; after the six, so their order stays as before
     if (size800) { sizes[nsizes].ow = 1280; sizes[nsizes].oh = 800; sizes[nsizes].rw = 754; sizes[nsizes].rh = 472; sizes[nsizes].phases = 16; sizes[nsizes].tag = ""; ++nsizes; }
-    if (all_presets)
+    const bool pt_req = getenv("FSR4TIME_PASSES") && getenv("FSR4TIME_PASSES")[0];      // (2026-12-04) a per-pass run also times the Performance preset's sizes
+    if (all_presets || pt_req)
         for (int m = 0; m < 2; ++m)
             for (int o = 0; o < 3; ++o) {
+                if (!all_presets && !m) continue;
                 sizes[nsizes].ow = sizes[o].ow; sizes[nsizes].oh = sizes[o].oh; sizes[nsizes].tag = m ? " P" : " Q";
                 PresetSize(&ffx, sizes[o].ow, sizes[o].oh, m ? FFX_UPSCALE_QUALITY_MODE_PERFORMANCE : FFX_UPSCALE_QUALITY_MODE_QUALITY, m ? 2.0 : 1.5,
                            &sizes[nsizes].rw, &sizes[nsizes].rh, &sizes[nsizes].phases);
@@ -696,7 +715,7 @@ static int RunOne(const char* name, bool quick) {
         else { snprintf(label, sizeof(label), "%.40s, variant %d of %d", name, vi + 1, nv); snprintf(idtext, sizeof(idtext), ", id %llx", (unsigned long long)chosen); }
         for (int si = 0; si < nsizes; ++si) {
             if (quick && sizes[si].ow == 2560) continue;
-            if (pt_mode && sizes[si].tag[0]) continue;
+            if (pt_mode && sizes[si].tag[0] && strcmp(sizes[si].tag, " P")) continue;      // (2026-12-04) per pass: Balanced, 800p and Performance
             const UINT ow = sizes[si].ow, oh = sizes[si].oh, rw = sizes[si].rw, rh = sizes[si].rh;
             const int phases = sizes[si].phases;
             char sz[24];      // the size as the summary names it: the output, and " UP" / " Q" / " P" for the presets other than Balanced
@@ -804,6 +823,59 @@ static int RunOne(const char* name, bool quick) {
                 // (2026-11-10, user: frame-to-frame spread) F| name | version | output | render | scene | 95th / 99th percentile call | mean change from one call to the next (ms): a lossy DLL that
                 // skips the network on every other frame alternates (large change); one that runs every frame, or refreshes tiles, does not. Older report readers skip this line.
                 Say("F|%s|%s%s|%s|%ux%u|%s|%.4f|%.4f|%.4f\n", label, provider.versionName ? provider.versionName : chosen_name, idtext, sz, rw, rh, scene ? "moving" : "still", p95, p99, swing);
+                // (2026-11-15, program build 5, user: "the per-pass sample should be automatic") PER-PASS SAMPLE: for the DLLs in FSR4TIME_PSAMPLE, after the moving scene's timed calls and
+                // its picture (both above, unchanged), PSAMPLE_N more calls with a GPU timestamp before and after each dispatch (the --passes hooks, put in only for these calls). Lines
+                // S|name|version|size|render|moving|dispatch|pipeline|calls|groups x|y|z|mean us|mean us to the next dispatch's start; dispatch -1 = from the call's start to the first
+                // dispatch, -2 = the whole call. A failure prints S|...|FAILED|why and the run goes on. Normal sizes 1080p and larger only; not with --passes or FSR4TIME_DROP.
+                if (scene == 1 && !pt_mode && !pt_drop[0] && !busy && !sizes[si].tag[0] && ow >= 1920 && PSampleWanted(name)) {
+                    const char* vn = provider.versionName ? provider.versionName : chosen_name;
+                    if (!PtHook(true)) Say("S|%s|%s%s|%s|%ux%u|moving|FAILED|the command list could not be hooked\n", label, vn, idtext, sz, rw, rh);
+                    else {
+                        static double sd[PT_MAX], sg[PT_MAX]; static struct { int pipe; UINT x, y, z; } sk[PT_MAX];
+                        double s_start = 0, s_whole = 0; int sn = -1, sf = 0, sbad = 0; bool fail = false;
+                        memset(sd, 0, sizeof(sd)); memset(sg, 0, sizeof(sg));
+                        for (int k = 0; k < PSAMPLE_N; ++k) {
+                            const int frame = WARM + TIMED + k, p = frame % phases;
+                            struct ffxDispatchDescUpscale d = {0};
+                            d.header.type = FFX_API_DISPATCH_DESC_TYPE_UPSCALE; d.commandList = list;
+                            d.color = Resource(color[p], FFX_API_SURFACE_FORMAT_R16G16B16A16_FLOAT, FFX_API_RESOURCE_STATE_COMMON);
+                            d.depth = Resource(depth, FFX_API_SURFACE_FORMAT_R32_FLOAT, FFX_API_RESOURCE_STATE_COMMON);
+                            d.motionVectors = Resource(motion, FFX_API_SURFACE_FORMAT_R16G16_FLOAT, FFX_API_RESOURCE_STATE_COMMON);
+                            d.output = Resource(output, FFX_API_SURFACE_FORMAT_R16G16B16A16_FLOAT, FFX_API_RESOURCE_STATE_UNORDERED_ACCESS);
+                            d.jitterOffset.x = jx[p]; d.jitterOffset.y = jy[p];
+                            d.motionVectorScale.x = d.motionVectorScale.y = 1.0f;
+                            d.renderSize.width = rw; d.renderSize.height = rh; d.upscaleSize.width = ow; d.upscaleSize.height = oh;
+                            d.enableSharpening = false; d.sharpness = 0.5f; d.frameTimeDelta = 10.0f; d.preExposure = 1.0f; d.reset = false;
+                            d.cameraNear = 0.05f; d.cameraFar = 3000.0f; d.cameraFovAngleVertical = 0.75f; d.viewSpaceToMetersFactor = 1.0f;
+                            pt_n = 0; pt_i = 0; pt_after_drop = false; pt_on = true;
+                            ID3D12GraphicsCommandList_EndQuery(list, qh, D3D12_QUERY_TYPE_TIMESTAMP, 0);
+                            rc = ffx.Dispatch(&context, &d.header);
+                            pt_on = false;
+                            if (rc != FFX_API_RETURN_OK) { Say("S|%s|%s%s|%s|%ux%u|moving|FAILED|dispatch %d\n", label, vn, idtext, sz, rw, rh, (int)rc); fail = true; Submit(); break; }
+                            ID3D12GraphicsCommandList_EndQuery(list, qh, D3D12_QUERY_TYPE_TIMESTAMP, 1);
+                            ID3D12GraphicsCommandList_ResolveQueryData(list, qh, D3D12_QUERY_TYPE_TIMESTAMP, 0, 2 + 2 * pt_n, qbuf, 0);
+                            Submit();
+                            UINT64* t; D3D12_RANGE rr = {0, (SIZE_T)(8 * (2 + 2 * pt_n))};
+                            if (FAILED(ID3D12Resource_Map(qbuf, 0, &rr, (void**)&t))) { Say("S|%s|%s%s|%s|%ux%u|moving|FAILED|timestamps could not be read\n", label, vn, idtext, sz, rw, rh); fail = true; break; }
+                            const double us = 1e6 / (double)freq;
+                            if (pt_n > 0 && (sn < 0 || sn == pt_n)) {      // a call with another number of dispatches would not line up: left out and counted
+                                sn = pt_n; ++sf; s_start += (double)(t[2] - t[0]) * us; s_whole += (double)(t[1] - t[0]) * us;
+                                for (int i = 0; i < pt_n; ++i) {
+                                    sd[i] += (double)(t[3 + 2 * i] - t[2 + 2 * i]) * us; sg[i] += (double)((i + 1 < pt_n ? t[4 + 2 * i] : t[1]) - t[3 + 2 * i]) * us;
+                                    sk[i].pipe = pt_d[i].pipe; sk[i].x = pt_d[i].x; sk[i].y = pt_d[i].y; sk[i].z = pt_d[i].z;
+                                }
+                            } else ++sbad;
+                            ID3D12Resource_Unmap(qbuf, 0, NULL);
+                        }
+                        PtHook(false);
+                        if (!fail && sf > 0) {
+                            Say("S|%s|%s%s|%s|%ux%u|moving|-1|-1|%d|0|0|0|%.2f|0\n", label, vn, idtext, sz, rw, rh, sf, s_start / sf);
+                            for (int i = 0; i < sn; ++i)
+                                Say("S|%s|%s%s|%s|%ux%u|moving|%d|%d|%d|%u|%u|%u|%.2f|%.2f\n", label, vn, idtext, sz, rw, rh, i, sk[i].pipe, sf, sk[i].x, sk[i].y, sk[i].z, sd[i] / sf, sg[i] / sf);
+                            Say("S|%s|%s%s|%s|%ux%u|moving|-2|-1|%d|0|0|0|%.2f|%d\n", label, vn, idtext, sz, rw, rh, sf, s_whole / sf, sbad);
+                        } else if (!fail) Say("S|%s|%s%s|%s|%ux%u|moving|FAILED|no call with dispatches recorded\n", label, vn, idtext, sz, rw, rh);
+                    }
+                }
                 ffx.DestroyContext(&context, NULL);
             }
             for (int p = 0; p < phases; ++p) ID3D12Resource_Release(color[p]);
@@ -1768,6 +1840,13 @@ int main(int argc, char** argv) {
             if (EnvInt("FSR4TIME_NIGHT_QUICK", 0)) quick = true;
         }
     }
+    {   // (2026-11-15, build 5, user: "yes the machine id should go into build 5. and the wording is right") the anonymous machine ID: see MachineId (fsr4update.inc)
+        char mid[40]; bool fresh = false;
+        if (MachineId(mid, &fresh)) {
+            if (fresh) printf("\nThis kit stores a random number in its settings folder so that results sent from the same PC can be grouped. It contains nothing about you or your PC. Delete the folder to get a new one.\n\n");
+            FILE* f = fopen(raw, "a"); if (f) { fprintf(f, "M|%s\n", mid); fclose(f); }
+        }
+    }
     if (!PackList()) {
         if (!unattended) { char in[8]; printf("\nPress Enter to close."); fflush(stdout); fgets(in, sizeof(in), stdin); }
         return 1;
@@ -1795,6 +1874,9 @@ int main(int argc, char** argv) {
         size800 = apu || night_run || EnvInt("FSR4TIME_800P", 0);
         if (size800) _putenv("FSR4TIME_800P=1");      // the timing runs are child processes (--run): they read it from here
         own_fl = gclass == 2 ? "r2" : gclass == 3 ? "r3" : gclass == 12 ? "igpu-r2" : "igpu-r3"; cross_fl = gclass == 2 ? "r3" : gclass == 3 ? "r2" : NULL;
+        if (!night_run && !getenv("FSR4TIME_PSAMPLE")) {      // (2026-11-15, build 5) the DLLs that get the automatic per-pass sample (see RunOne; the timing runs read it from here)
+            char e[200]; snprintf(e, sizeof(e), "FSR4TIME_PSAMPLE=,1-amd-shaders,n-exact-%s,lt1-reference,lt135-test,", own_fl); _putenv(e);
+        }
     }
     SetupRuntime(base, unattended);      // Windows' own runtime unless it offers less than shader model 6.6 (Windows 10); see there
     if (getenv("FSR4TIME_AGILITYONLY")) return 0;      // for testing the runtime choice alone (no DLL runs)
@@ -1845,7 +1927,7 @@ int main(int argc, char** argv) {
     static bool failed[PACK_MAX + 64];      // DLLs that failed in the first round: not run again (since 2026-10-18.2)
     int nfailed = 0;
     const ULONGLONG night_seg = GetTickCount64(); int night_retry = 0;
-    if (passes_flag) { NightPasses((const char(*)[64])names, nd, inpack, base, raw, quick, night_os); if (getenv("FSR4TIME_PASSESONLY")) return 0; }
+    if (passes_flag) { pass_total = PassCount((const char(*)[64])names, nd); pass_done = 0; pass_t0 = GetTickCount64(); NightPasses((const char(*)[64])names, nd, inpack, base, raw, quick, night_os); pass_total = 0; if (getenv("FSR4TIME_PASSESONLY")) return 0; }
     MusicBegin(no_music);
     for (int k = 0;; ++k) {
         if (k == nd || (night_run && k == 0 && rounds > 0 && !nfailed && !night_retry)) {      // a round is complete (or an all-nighter resumed): another one?
@@ -1861,6 +1943,17 @@ int main(int argc, char** argv) {
                 if (rf) fclose(rf);
                 if (nfailed) { printf("%d of %d DLLs failed in the first round; they are not run again\n", nfailed, nd); fflush(stdout); }
             }
+            // (2026-12-04, user: "build the next kit program to run --passes automatically") the pack's channel can ask (pack.<os>.passes_auto 1) for one per-pass
+            // round of its listed builds after the first round of a normal run, so testers need no option. Its time counts against the time given (fewer
+            // re-timing rounds, same total), but not as the round's length. Not in an all-nighter (it has its own every round) or after --passes.
+            if (rounds == 1 && !resumed && !night_run && !passes_flag && chan_passes_auto && nfailed < nd && !getenv("FSR4TIME_NOAUTOPASSES") && PassCount((const char(*)[64])names, nd) > 0) {
+                const ULONGLONG ps = GetTickCount64(); pass_total = PassCount((const char(*)[64])names, nd); pass_done = 0; pass_t0 = ps;
+                pass_est_ms = (double)(ps - t0) / (nd - nfailed > 0 ? nd - nfailed : 1); pass_after_ms = 0;
+                printf("timing %d of the tests pass by pass (as asked by this test pack) ...\n", pass_total); fflush(stdout);
+                NightPasses((const char(*)[64])names, nd, inpack, base, raw, quick, night_os); pass_total = 0;
+                const ULONGLONG pd = GetTickCount64() - ps; pass_ms += pd; tr += pd;
+                printf("per-pass timing took %.1f minutes\n", pd / 60000.0); fflush(stdout);
+            }
             const double done = (double)(GetTickCount64() - t0) / 60000.0, last = (double)(GetTickCount64() - tr) / 60000.0;
             tr = GetTickCount64();
             if (resumed) night_retry = 1;
@@ -1870,7 +1963,7 @@ int main(int argc, char** argv) {
                 const bool over = nfailed >= nd || steady || full;
                 const bool seg = rounds == 1 || GetTickCount64() - night_seg >= (ULONGLONG)EnvInt("FSR4TIME_NIGHT_SEG", NIGHT_SEG_S) * 1000u;
                 NightSave(tests_version[0] ? tests_version : KIT_VERSION, hist_ven, hist_dev, rounds, night_id, over);
-                if (!NightHasPasses(raw) && !NightPasses((const char(*)[64])names, nd, inpack, base, raw, quick, night_os)) { night_exit = 10; break; }
+                if (!NightPasses((const char(*)[64])names, nd, inpack, base, raw, quick, night_os)) { night_exit = 10; break; }      // every round (user 2026-11-19: per-pass figures average over the night like the normal ones; was: once per all-nighter, NightHasPasses)
                 printf("round %d done; least steady figure known to within %.2f%%%s\n", rounds, worst, over ? ": these tests are finished" : seg ? ": sending the figures so far" : ""); fflush(stdout);
                 if (over) { night_exit = 0; break; }
                 if (seg) { night_exit = 11; break; }
@@ -1884,7 +1977,7 @@ int main(int argc, char** argv) {
         char what[128];
         snprintf(what, sizeof(what), "(round %d, DLL %d of %d)", rounds + 1, k + 1, nd);
         if (!night_run) {      // (2026-11-14) the progress estimate: a round's length from the rounds measured, in round 1 from the DLLs so far
-            const double rlen = rounds >= 1 ? (double)(tr - t0) / 60000.0 / rounds : k > 0 ? (double)(GetTickCount64() - t0) / 60000.0 / k * (nd - nfailed) : 0.0;
+            const double rlen = rounds >= 1 ? (double)(tr - t0 - pass_ms) / 60000.0 / rounds : k > 0 ? (double)(GetTickCount64() - t0) / 60000.0 / k * (nd - nfailed) : 0.0;
             int rp = 0; const ULONGLONG end = ProgPlan(t0, rlen, rounds, (double)k / nd, budget, once, nd - nfailed, &rp);
             char wh[96]; if (rp > 0) snprintf(wh, sizeof(wh), "round %d of %s%d, DLL %d of %d", rounds + 1, rp > rounds + 1 && !once ? "about " : "", rp, k + 1, nd); else snprintf(wh, sizeof(wh), "round %d, DLL %d of %d", rounds + 1, k + 1, nd);
             ProgSet(t0, end, rp > 0, wh, NULL);
@@ -2008,7 +2101,7 @@ int main(int argc, char** argv) {
         if (i == 0 || strcmp(rows[i - 1].name, w->name)) ADD("%s [%s]\n", w->name, w->ver);
         ADD("  %-12s %-6s %.3f", w->size, w->scene, Val(w));
         if (BothTimes(w->name)) ADD(" (%.3f / %.3f)", w->even, w->odd);      // (2026-11-02) measuring builds: both kinds of frame, always, jitter x >= 0 first
-            else if (w->even > 1.25 * w->odd || w->odd > 1.25 * w->even) ADD(" (%.3f / %.3f)", w->even > w->odd ? w->even : w->odd, w->even > w->odd ? w->odd : w->even);
+            else if (w->even > 1.03 * w->odd || w->odd > 1.03 * w->even) ADD(" (%.3f / %.3f)", w->even > w->odd ? w->even : w->odd, w->even > w->odd ? w->odd : w->even);      // (2026-11-18, user: "add always-print split to the next kit program build") was 1.25: lossy slots whose skipped frames save under 25% (RX 6000 Windows, sd1nL) printed no split; exact builds' two frame kinds differ < 1%
         if (ref && ref != w) {
             ADD("  %+.0f%%", 100.0 * Val(w) / Val(ref) - 100.0);
         }

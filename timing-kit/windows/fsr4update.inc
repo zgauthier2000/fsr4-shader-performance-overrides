@@ -19,7 +19,7 @@
 #define KIT_CHANNEL_URL "https://raw.githubusercontent.com/zgauthier2000/fsr4-shader-performance-overrides/main/timing-kit/channel/channel.txt"
 #endif
 #define CHANNEL_MAX (64u << 10)
-struct Channel { char* text; long long serial, pack_serial, pack_size, pack_min, prog_build, prog_min, music_serial, music_size, music_min; char pack_ver[64], pack_url[512], pack_sha[65], prog_ver[64], prog_url[512], prog_note[512], pack_note[1024], message[1024], busy[1024], both[1024], passes[1024], music_ver[64], music_url[512], music_sha[65]; };
+struct Channel { char* text; long long serial, pack_serial, pack_size, pack_min, prog_build, prog_min, music_serial, music_size, music_min; char pack_ver[64], pack_url[512], pack_sha[65], prog_ver[64], prog_url[512], prog_note[512], pack_note[1024], message[1024], busy[1024], both[1024], passes[1024], passes_auto[16], music_ver[64], music_url[512], music_sha[65]; };
 
 static void PrintPackNote(const char* note) {      // (2026-11-10) "pack.<os>.note": what the new tests measure; a literal \n in the signed value starts a new line
     if (!note[0]) return;
@@ -61,7 +61,7 @@ static bool ChannelCheck(const char* text, size_t n, const char* os, struct Chan
     if (!NUM("serial", serial)) return false;
     NUM(PK("serial"), pack_serial); NUM(PK("size"), pack_size); NUM(PK("min_build"), pack_min); NUM("program.min_build", prog_min);
     ChannelValue(text, PK("version"), c->pack_ver, sizeof(c->pack_ver)); ChannelValue(text, PK("url"), c->pack_url, sizeof(c->pack_url)); ChannelValue(text, PK("sha256"), c->pack_sha, sizeof(c->pack_sha));
-    ChannelValue(text, PK("busy"), c->busy, sizeof(c->busy)); ChannelValue(text, PK("both_times"), c->both, sizeof(c->both)); ChannelValue(text, PK("passes"), c->passes, sizeof(c->passes));
+    ChannelValue(text, PK("busy"), c->busy, sizeof(c->busy)); ChannelValue(text, PK("both_times"), c->both, sizeof(c->both)); ChannelValue(text, PK("passes"), c->passes, sizeof(c->passes)); ChannelValue(text, PK("passes_auto"), c->passes_auto, sizeof(c->passes_auto));      // (2026-12-04) "1": every normal run times the listed builds per pass after its first round; kits before build 5 ignore the key
     ChannelValue(text, PK("note"), c->pack_note, sizeof(c->pack_note));      // (2026-11-10) a short text on what the pack's new tests measure; kits before this build ignore the key
     snprintf(key, sizeof(key), "program.%s.build", os); if (ChannelValue(text, key, v, sizeof(v))) c->prog_build = atoll(v);
     snprintf(key, sizeof(key), "program.%s.version", os); ChannelValue(text, key, c->prog_ver, sizeof(c->prog_ver));
@@ -75,7 +75,7 @@ static bool ChannelCheck(const char* text, size_t n, const char* os, struct Chan
     return true;
 }
 static void ChannelRules(const struct Channel* c) {      // what the program's slot rules take from the pack's channel file
-    snprintf(chan_busy, sizeof(chan_busy), "%s", c->busy); snprintf(chan_both, sizeof(chan_both), "%s", c->both); snprintf(chan_passes, sizeof(chan_passes), "%s", c->passes);
+    snprintf(chan_busy, sizeof(chan_busy), "%s", c->busy); snprintf(chan_both, sizeof(chan_both), "%s", c->both); snprintf(chan_passes, sizeof(chan_passes), "%s", c->passes); chan_passes_auto = atoi(c->passes_auto) > 0;
 }
 // GET into memory (file NULL; at most max bytes) or into a file with a progress line. https, or http to this machine alone (tests).
 static uint8_t* FetchUrl(const char* url, size_t max, const char* file, long long expect, size_t* got) {
@@ -142,6 +142,23 @@ static void StateFile(char* out, size_t n) {
     if (d && d[0]) snprintf(dir, sizeof(dir), "%s", d);
     else if (la && la[0]) { snprintf(dir, sizeof(dir), "%s\\FSR4 timing kit", la); CreateDirectoryA(dir, NULL); }
     snprintf(out, n, "%s%shistory.txt", dir, dir[0] ? "\\" : "");
+}
+// (2026-11-15, build 5) the anonymous machine ID: 128 random bits (BCryptGenRandom, not derived from the hardware), kept as 32 hex digits in machine-id.txt in the
+// same settings folder as history.txt (FSR4_STATE_DIR, else %LOCALAPPDATA%\FSR4 timing kit, else the kit folder). Every results-raw.txt gets "M|<id>": reports from one PC
+// can be grouped. *fresh = true when the file was made now (the caller shows the notice). Deleting the folder gives a new ID.
+static bool MachineId(char* hex, bool* fresh) {
+    char p[MAX_PATH + 32]; StateFile(p, sizeof(p));
+    char* slash = strrchr(p, '\\'); snprintf(slash ? slash + 1 : p, sizeof(p) - (slash ? (size_t)(slash + 1 - p) : 0), "machine-id.txt");
+    *fresh = false; hex[0] = 0;
+    FILE* f = fopen(p, "r");
+    if (f) { char l[64] = ""; if (fgets(l, sizeof(l), f)) { l[strcspn(l, "\r\n")] = 0; } fclose(f);
+        bool ok = strlen(l) == 32; for (int i = 0; ok && i < 32; ++i) ok = (l[i] >= '0' && l[i] <= '9') || (l[i] >= 'a' && l[i] <= 'f');
+        if (ok) { snprintf(hex, 33, "%s", l); return true; } }
+    uint8_t r[16];
+    if (!BCRYPT_SUCCESS(BCryptGenRandom(NULL, r, sizeof(r), BCRYPT_USE_SYSTEM_PREFERRED_RNG))) return false;
+    for (int i = 0; i < 16; ++i) sprintf(hex + 2 * i, "%02x", r[i]);
+    f = fopen(p, "w"); if (!f) return false;
+    fprintf(f, "%s\n", hex); fclose(f); *fresh = true; return true;
 }
 static void HistoryAdd(const char* mode, const char* tests, unsigned ven, unsigned dev, const char* id, int sent, const char* results) {
     if (!tests[0]) return;
@@ -397,9 +414,9 @@ static bool NightIdle(char* why, size_t n, bool print) {      // true: nothing e
     const double in = SinceInput();
     CpuBusyShare(); Sleep(3000); const double cpu = CpuBusyShare();
     const int gpu = IsWine() ? GpuBusyLinux() : GpuBusyWindows();
-    if (print) printf("on battery: %s; seconds since keyboard or mouse: %.0f (-1 = unknown here); processor busy: %.0f%%; graphics busy: %d%% (-1 = unknown here)\n", bat ? "yes" : "no", in, cpu * 100, gpu);
+    if (print) printf("on battery: %s; seconds since keyboard or mouse: %.0f (shown only, not checked; -1 = unknown here); processor busy: %.0f%%; graphics busy: %d%% (-1 = unknown here)\n", bat ? "yes" : "no", in, cpu * 100, gpu);
     if (bat) { snprintf(why, n, "on battery: please plug it in"); return false; }
-    if (in >= 0 && in < 300) { snprintf(why, n, "someone is using this PC"); return false; }
+    // (2026-11-17, user: "drop checking for keyboard and mouse movement. its too easy to just bump the desk and stop the test"): input is shown by --idle-test only, no longer a reason to wait
     if (cpu > 0.25) { snprintf(why, n, "the processor is busy (%.0f%%)", cpu * 100); return false; }
     if (gpu > 10) { snprintf(why, n, "the graphics card is busy (%d%%)", gpu); return false; }
     return true;
@@ -439,21 +456,29 @@ static bool NightDisturbed(ULONGLONG started) {      // the run that just ended:
     if (df && fopen_exists(df)) { DeleteFileA(df); return true; }
     if (!EnvInt("FSR4TIME_NIGHT_IDLE", 1)) return false;
     SYSTEM_POWER_STATUS ps; if (GetSystemPowerStatus(&ps) && ps.ACLineStatus == 0) return true;
-    const double in = SinceInput();
-    if (in >= 0 && in * 1000.0 < (double)(GetTickCount64() - started)) return true;
+    (void)started;      // (2026-11-17) keyboard / mouse use during a run no longer drops its figures (a bumped desk stopped tests); processor, graphics card and battery still do
     return CpuBusyShare() > 0.6;      // the run itself takes a core or two
 }
 // per-pass timing: chan_passes (the signed channel file's pack.<os>.passes, a comma list) names the builds, default below; once per set of figures, after the first round, so a short session gets it too
 #define PASSES_DEFAULT "lt1-reference,lt30-test,lt34-test,lt101-test,lt105-test,lt113-test,lt114-test,lt115-test,lt116-test,lt117-test,lt118-test"
 static bool RunDll(const char* name, int inpack, const char* base, const char* raw, bool quick, const char* what);
 static bool NightHasPasses(const char* raw) { FILE* f = fopen(raw, "r"); char l[64]; bool y = false; while (f && !y && fgets(l, sizeof(l), f)) y = l[0] == 'T' && l[1] == '|'; if (f) fclose(f); return y; }
+static int PassCount(const char (*names)[64], int nd) {      // (2026-12-04) how many of the builds a per-pass round would time
+    const char* want = getenv("FSR4_PASSLIST") && getenv("FSR4_PASSLIST")[0] ? getenv("FSR4_PASSLIST") : chan_passes[0] ? chan_passes : PASSES_DEFAULT; int n = 0;
+    for (int j = 0; j < nd; ++j) n += InList(names[j], want, false); return n;
+}
 static bool NightPasses(const char (*names)[64], int nd, const int* inpack, const char* base, const char* raw, bool quick, const char* os) {      // false: new tests or a stop request came first
     const char* want = getenv("FSR4_PASSLIST") && getenv("FSR4_PASSLIST")[0] ? getenv("FSR4_PASSLIST") : chan_passes[0] ? chan_passes : PASSES_DEFAULT;
     _putenv("FSR4TIME_PASSES=1");
     for (int j = 0; j < nd; ++j) {
         if (!InList(names[j], want, false)) continue;
         if (night_run && !NightGate(os)) { _putenv("FSR4TIME_PASSES="); return false; }
-        RunDll(names[j], inpack[j], base, raw, quick, "(per-pass timing)");
+        if (!night_run && pass_total > 0) {      // (2026-12-04) the progress row: per-pass DLL i of n; the time left from the per-pass runs so far (first: the estimate given)
+            const ULONGLONG now = GetTickCount64(); const double per = pass_done > 0 ? (double)(now - pass_t0) / pass_done : pass_est_ms;
+            char wh[96]; snprintf(wh, sizeof(wh), "per-pass timing, DLL %d of %d", pass_done + 1, pass_total);
+            ProgSet(pass_t0, now + (ULONGLONG)(per * (pass_total - pass_done)) + (ULONGLONG)pass_after_ms, per > 0, wh, NULL);
+        }
+        RunDll(names[j], inpack[j], base, raw, quick, "(per-pass timing)"); ++pass_done;
     }
     _putenv("FSR4TIME_PASSES=");
     return true;
@@ -481,9 +506,20 @@ static bool NightSteady(const char* raw, double* worst) {      // every figure k
     const double target = EnvInt("FSR4TIME_NIGHT_TARGET", 0) > 0 ? EnvInt("FSR4TIME_NIGHT_TARGET", 0) : NIGHT_TARGET;
     double w = 0;
     for (int i = 0; i < n; ++i) {
-        const int k = rr[i].n; const double m = Val(&rr[i]);
+        int k = rr[i].n; double m = Val(&rr[i]);
         if (k < 2 || m <= 0) { w = 100; continue; }
-        double s = 0; for (int j = 0; j < k; ++j) s += (rr[i].runs[j] - m) * (rr[i].runs[j] - m);
+        int skip = -1;      // (2026-11-21, build 5) from 5 runs on, the one run farthest from the median does not count for steadiness: one odd run
+                            // (a 6750 XT's first run 15% slow, 13 others within 0.06%) kept an all-nighter going past 16 rounds. The report's figures still use every run.
+        if (k >= 5) {
+            double sr[MAXKEPT]; for (int j = 0; j < k; ++j) sr[j] = rr[i].runs[j];
+            for (int a = 1; a < k; ++a) for (int b = a; b > 0 && sr[b - 1] > sr[b]; --b) { const double t = sr[b]; sr[b] = sr[b - 1]; sr[b - 1] = t; }
+            const double med = k % 2 ? sr[k / 2] : (sr[k / 2 - 1] + sr[k / 2]) / 2;
+            double farthest = -1; for (int j = 0; j < k; ++j) if (fabs(rr[i].runs[j] - med) > farthest) { farthest = fabs(rr[i].runs[j] - med); skip = j; }
+            double t = 0; for (int j = 0; j < k; ++j) if (j != skip) t += rr[i].runs[j];
+            m = t / (k - 1); k -= 1;
+            if (m <= 0) { w = 100; continue; }
+        }
+        double s = 0; for (int j = 0; j < rr[i].n; ++j) if (j != skip) s += (rr[i].runs[j] - m) * (rr[i].runs[j] - m);
         const double se = 100.0 * sqrt(s / (k - 1) / k) / m;
         if (se > w) w = se;
     }
@@ -505,7 +541,7 @@ static bool NightConsent(void) {
            "  - repeat the tests while this PC is idle, until the figures are steady, then leave the graphics card alone;\n"
            "  - look for new tests every 30 minutes, and download and run them by itself (only ones with the project's signature);\n"
            "  - send each result to the project's results channel without asking: the same summary and per-run figures as after a normal run, no name.\n"
-           "It stops for keyboard or mouse use (Windows only), other work on the processor or graphics card, and running on battery, and carries on afterwards. Its figures from a disturbed run are dropped.\n"
+           "It stops for other work on the processor or graphics card and for running on battery, and carries on afterwards. Its figures from a disturbed run are dropped.\n"
            "A desktop PC may use a lot of power during the rounds. Close the window at any time; finished rounds are kept.\n\n");
     return AskYes("Start the all-nighter?", false);
 }

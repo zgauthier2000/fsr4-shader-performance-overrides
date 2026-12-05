@@ -63,6 +63,19 @@ New tests without a new kit
   - To turn off looking for new tests, start the program with --no-update, or put an empty file named
     no-update.txt beside it. Without internet it carries on with the tests it already has.
 
+A random number for grouping results
+  This kit stores a random number in its settings folder so that results sent from the same PC can be
+  grouped. It contains nothing about you or your PC. Delete the folder to get a new one.
+  - The folder is %LOCALAPPDATA%\FSR4 timing kit on Windows and ~/.local/share/fsr4-timing-kit in the
+    Linux kit (the same folder as the note of finished tests above). The number is in machine-id.txt.
+  - It is made from random bits, not from your hardware, and it appears as one line (M|...) in the
+    results-raw.txt file you send with a report.
+
+Time per step (automatic)
+  For four of the DLLs (AMD's own shaders, this card's exact build, and the two plain FSR 4.1.2 Lite
+  builds), the kit times each step of a few more upscales after the normal timing, at 1080p, 1440p and
+  4K. It adds about a minute and does not change the other figures. The lines start with S|.
+
 All-nighter mode (optional)
   If you already ran the latest tests, the kit offers this; fsr4time.exe --all-nighter asks straight away.
   Leave the window open and, until you close it, the kit will:
@@ -73,8 +86,8 @@ All-nighter mode (optional)
     figures as after a normal run, no name. The first goes out after the first round, then one after a
     round about every half hour, so running it for an hour or two still counts. Closing the window
     loses only a round in progress.
-  It waits while the PC is in use: keyboard or mouse in the last five minutes (Windows only), processor
-  or graphics card busy, or running on battery. A run disturbed that way is dropped and repeated.
+  It waits while the PC is in use: processor or graphics card busy, or running on battery (keyboard
+  and mouse use does not stop it). A run disturbed that way is dropped and repeated.
   Your agreement lasts for that session: the next start asks again. Finished rounds are kept when you
   close it, and it goes on from there. While rounds are running on Windows, the PC won't go to sleep.
   It can use a lot of power while the rounds run, and none extra once they are done.

@@ -2,6 +2,11 @@
 // vkrun.c: the timing kit's Vulkan run (see vkrun.h). One DLL (amd_fidelityfx_upscaler_vk.dll next to the program), every size and
 // scene of fsr4time.c's RunOne, the same made-up frames, the same timing (a GPU timestamp before and one after each upscale call,
 // WARM calls, then TIMED calls, each submitted and waited for alone) and the same "G|", "R|", "F|" and picture lines.
+// (2026-11-15, program build 5) Per-pass times: after a moving scene's timed calls and its picture, PASSN more calls with a GPU timestamp before
+// each compute dispatch the DLL records (it gets its device functions through the vkDeviceProcAddr we hand it; vkCmdDispatch,
+// vkCmdDispatchIndirect, vkCmdBindPipeline and vkCreateComputePipelines are wrapped there), printed as "V|" lines: one per dispatch
+// (its shader's entry name and group count, mean ms), the time before the first dispatch and the whole call. These calls come after
+// the timed ones and the picture, so the "R|" figures and pictures are the same as without them.
 // Build: x86_64-w64-mingw32-clang -std=c11 -O1 -c -I<Vulkan-Headers>/include -I<FidelityFX SDK 2.4.0>/api/include -I<...>/upscalers/include vkrun.c
 #define WIN32_LEAN_AND_MEAN
 #define _WINDOWS
@@ -35,6 +40,38 @@ F(vkCmdWriteTimestamp) F(vkGetQueryPoolResults)
 static VkInstance inst; static VkPhysicalDevice phys; static VkDevice dev; static VkQueue queue; static uint32_t qfam;
 static VkCommandBuffer cmd; static VkPhysicalDeviceMemoryProperties memprops;
 static bool vk_ok = true;
+// ---- (2026-11-15) per-pass timing hooks (see the top of the file)
+#define PASSN 30
+#define MAXD 96
+static PFN_vkCmdDispatch real_Dispatch; static PFN_vkCmdDispatchIndirect real_DispatchInd; static PFN_vkCmdBindPipeline real_Bind;
+static PFN_vkCreateComputePipelines real_CreateCP;
+static VkQueryPool vpool; static bool v_on; static int v_n; static VkPipeline v_cur;
+#define MAXPL 4096
+static VkPipeline v_pl[MAXPL]; static char v_pn[MAXPL][48]; static int v_npl;
+static char v_name[MAXD][80];
+static const char* PipeName(VkPipeline pl) { for (int i = v_npl - 1; i >= 0; --i) if (v_pl[i] == pl) return v_pn[i]; return "?"; }
+static VKAPI_ATTR VkResult VKAPI_CALL HkCreateCP(VkDevice d, VkPipelineCache c, uint32_t n, const VkComputePipelineCreateInfo* ci, const VkAllocationCallbacks* a, VkPipeline* out) {
+    VkResult r = real_CreateCP(d, c, n, ci, a, out);
+    for (uint32_t i = 0; r == VK_SUCCESS && i < n; ++i) { const int k = v_npl < MAXPL ? v_npl++ : MAXPL - 1; v_pl[k] = out[i];
+        snprintf(v_pn[k], sizeof(v_pn[k]), "%s", ci[i].stage.pName ? ci[i].stage.pName : "?"); }
+    return r;
+}
+static VKAPI_ATTR void VKAPI_CALL HkBind(VkCommandBuffer cb, VkPipelineBindPoint bp, VkPipeline pl) { if (bp == VK_PIPELINE_BIND_POINT_COMPUTE) v_cur = pl; real_Bind(cb, bp, pl); }
+static void Mark(VkCommandBuffer cb, const char* how, uint32_t x, uint32_t y, uint32_t z) {
+    if (!v_on || v_n >= MAXD) return;
+    vkCmdWriteTimestamp(cb, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, vpool, (uint32_t)(1 + v_n));
+    if (how) snprintf(v_name[v_n], sizeof(v_name[0]), "%s [%s]", PipeName(v_cur), how); else snprintf(v_name[v_n], sizeof(v_name[0]), "%s [%u,%u,%u]", PipeName(v_cur), x, y, z);
+    ++v_n;
+}
+static VKAPI_ATTR void VKAPI_CALL HkDispatch(VkCommandBuffer cb, uint32_t x, uint32_t y, uint32_t z) { Mark(cb, NULL, x, y, z); real_Dispatch(cb, x, y, z); }
+static VKAPI_ATTR void VKAPI_CALL HkDispatchInd(VkCommandBuffer cb, VkBuffer b, VkDeviceSize o) { Mark(cb, "indirect", 0, 0, 0); real_DispatchInd(cb, b, o); }
+static VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL HkGDPA(VkDevice d, const char* n) {
+    if (!strcmp(n, "vkCmdDispatch")) { real_Dispatch = (PFN_vkCmdDispatch)vkGetDeviceProcAddr(d, n); return real_Dispatch ? (PFN_vkVoidFunction)HkDispatch : NULL; }
+    if (!strcmp(n, "vkCmdDispatchIndirect")) { real_DispatchInd = (PFN_vkCmdDispatchIndirect)vkGetDeviceProcAddr(d, n); return real_DispatchInd ? (PFN_vkVoidFunction)HkDispatchInd : NULL; }
+    if (!strcmp(n, "vkCmdBindPipeline")) { real_Bind = (PFN_vkCmdBindPipeline)vkGetDeviceProcAddr(d, n); return real_Bind ? (PFN_vkVoidFunction)HkBind : NULL; }
+    if (!strcmp(n, "vkCreateComputePipelines")) { real_CreateCP = (PFN_vkCreateComputePipelines)vkGetDeviceProcAddr(d, n); return real_CreateCP ? (PFN_vkVoidFunction)HkCreateCP : NULL; }
+    return vkGetDeviceProcAddr(d, n);
+}
 #define VKC(x) do { VkResult r_ = (x); if (r_ != VK_SUCCESS && vk_ok) { vk_ok = false; H->Say("R|%s|FAILED|%s: Vulkan error %d\n", run_label, #x, (int)r_); } } while (0)
 
 static uint32_t MemType(uint32_t bits, VkMemoryPropertyFlags want) {
@@ -234,7 +271,7 @@ int RunOneVk(const struct VkRunHost* host, const char* name, bool quick) {
     if (!loader) FAIL("no amd_fidelityfx_loader_vk.dll next to the program");
     ffxFunctions ffx;
     ffxLoadFunctions(&ffx, loader);
-    VkDeviceContext dctx = {.vkDevice = dev, .vkPhysicalDevice = phys, .vkDeviceProcAddr = vkGetDeviceProcAddr};
+    VkDeviceContext dctx = {.vkDevice = dev, .vkPhysicalDevice = phys, .vkDeviceProcAddr = HkGDPA};      // (2026-11-15) wrapped: per-pass timing
     uint64_t count = 0, ids[32]; const char* names[32];
     struct ffxQueryDescGetVersions versions = {0};
     versions.header.type = FFX_API_QUERY_DESC_TYPE_GET_VERSIONS; versions.createDescType = FFX_API_CREATE_CONTEXT_DESC_TYPE_UPSCALE;
@@ -269,6 +306,9 @@ int RunOneVk(const struct VkRunHost* host, const char* name, bool quick) {
     VkQueryPool qpool;
     VkQueryPoolCreateInfo qi = {.sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = 2};
     VKC(vkCreateQueryPool(dev, &qi, NULL, &qpool));
+    VkQueryPoolCreateInfo vqi = {.sType = VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, .queryType = VK_QUERY_TYPE_TIMESTAMP, .queryCount = MAXD + 2};
+    VKC(vkCreateQueryPool(dev, &vqi, NULL, &vpool));
+    static double vsum[MAXD + 2]; static char vnm[MAXD][80]; int vcnt = 0, vmax = 0; bool vvar = false;
     const int WARM = H->warm, TIMED = H->timed;
     double* ms = malloc(sizeof(double) * TIMED * 3); double *even = ms + TIMED, *odd = ms + 2 * TIMED;
     float* jx = malloc(sizeof(float) * 2 * H->phases_max); float* jy = jx + H->phases_max;
@@ -319,7 +359,10 @@ int RunOneVk(const struct VkRunHost* host, const char* name, bool quick) {
                 provider.header.type = FFX_API_QUERY_DESC_TYPE_GET_PROVIDER_VERSION;
                 ffx.Query(&context, &provider.header);
                 int ne = 0, no = 0;
-                for (int frame = 0; frame < WARM + TIMED && vk_ok; ++frame) {
+                const int NF = WARM + TIMED + (scene ? PASSN : 0);
+                vcnt = 0; vmax = 0; vvar = false; memset(vsum, 0, sizeof(vsum));
+                for (int frame = 0; frame < NF && vk_ok; ++frame) {
+                    const bool vrun = frame >= WARM + TIMED;      // (2026-11-15) per-pass calls: after the timed ones
                     const int p = frame % phases;
                     struct ffxDispatchDescUpscale d = {0};
                     d.header.type = FFX_API_DISPATCH_DESC_TYPE_UPSCALE; d.commandList = (void*)cmd;
@@ -332,6 +375,25 @@ int RunOneVk(const struct VkRunHost* host, const char* name, bool quick) {
                     d.renderSize.width = rw; d.renderSize.height = rh; d.upscaleSize.width = ow; d.upscaleSize.height = oh;
                     d.enableSharpening = false; d.sharpness = 0.5f; d.frameTimeDelta = 10.0f; d.preExposure = 1.0f; d.reset = frame == 0;
                     d.cameraNear = 0.05f; d.cameraFar = 3000.0f; d.cameraFovAngleVertical = 0.75f; d.viewSpaceToMetersFactor = 1.0f;
+                    if (vrun) {
+                        Begin();
+                        vkCmdResetQueryPool(cmd, vpool, 0, MAXD + 2);
+                        vkCmdWriteTimestamp(cmd, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, vpool, 0);
+                        v_n = 0; v_on = true;
+                        rc = ffx.Dispatch(&context, &d.header);
+                        v_on = false;
+                        if (rc != FFX_API_RETURN_OK) { H->Say("V|%s|FAILED|dispatch %d at %s\n", label, (int)rc, sz); break; }      // not a failed run: the R line stands
+                        const int nd = v_n;
+                        vkCmdWriteTimestamp(cmd, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, vpool, (uint32_t)(nd + 1));
+                        Submit();
+                        uint64_t t[MAXD + 2] = {0};
+                        VKC(vkGetQueryPoolResults(dev, vpool, 0, (uint32_t)nd + 2, sizeof(uint64_t) * (nd + 2), t, 8, VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT));
+                        if (!vcnt) { vmax = nd; for (int i = 0; i < nd; ++i) snprintf(vnm[i], sizeof(vnm[0]), "%s", v_name[i]); }
+                        else if (nd != vmax) vvar = true;
+                        else for (int i = 0; i < nd; ++i) if (strcmp(vnm[i], v_name[i])) vvar = true;
+                        if (!vvar) { for (int i = 0; i <= nd; ++i) vsum[i] += (double)(t[i + 1] - t[i]) * timestamp_ns * 1e-6; vsum[MAXD + 1] += (double)(t[nd + 1] - t[0]) * timestamp_ns * 1e-6; ++vcnt; }
+                        continue;
+                    }
                     Begin();
                     vkCmdResetQueryPool(cmd, qpool, 0, 2);
                     vkCmdWriteTimestamp(cmd, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, qpool, 0);
@@ -339,6 +401,12 @@ int RunOneVk(const struct VkRunHost* host, const char* name, bool quick) {
                     if (rc != FFX_API_RETURN_OK) { H->Say("R|%s|FAILED|dispatch %d at %s\n", label, (int)rc, sz); vk_ok = false; break; }
                     vkCmdWriteTimestamp(cmd, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, qpool, 1);
                     Submit();
+                    if (frame == WARM + TIMED - 1) {      // (2026-11-15) the picture: the last TIMED call's output, read back before the per-pass calls change it
+                        Begin(); FullBarrier();
+                        VkBufferImageCopy r0 = {.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, .imageExtent = {ow, oh, 1}};
+                        vkCmdCopyImageToBuffer(cmd, output.img, VK_IMAGE_LAYOUT_GENERAL, rb.buf, 1, &r0);
+                        FullBarrier(); Submit();
+                    }
                     if (frame >= WARM) {
                         uint64_t t[2] = {0, 0};
                         VKC(vkGetQueryPoolResults(dev, qpool, 0, 2, sizeof t, t, 8, VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT));
@@ -356,14 +424,16 @@ int RunOneVk(const struct VkRunHost* host, const char* name, bool quick) {
                 char key[256], pkey[64];
                 snprintf(key, sizeof(key), "%s|%s%s|%s|%s", label, provider.versionName ? provider.versionName : chosen_name, idtext, sz, scene ? "moving" : "still");
                 snprintf(pkey, sizeof(pkey), "%s|%ux%u|%s", sz, rw, rh, scene ? "moving" : "still");
-                Begin(); FullBarrier();
-                VkBufferImageCopy r = {.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, .imageExtent = {ow, oh, 1}};
-                vkCmdCopyImageToBuffer(cmd, output.img, VK_IMAGE_LAYOUT_GENERAL, rb.buf, 1, &r);
-                FullBarrier(); Submit();
                 const uint64_t hsh = H->Picture(rb.ptr, ow * 8, ow, oh, key, label, pkey);
                 H->Say("R|%s|%s%s|%s|%ux%u|%s|%.4f|%.4f|%.4f|%.4f|%.4f|%016llx\n", label, provider.versionName ? provider.versionName : chosen_name, idtext, sz, rw, rh,
                        scene ? "moving" : "still", sum / TIMED, med, me, mo, fastest, (unsigned long long)hsh);
                 H->Say("F|%s|%s%s|%s|%ux%u|%s|%.4f|%.4f|%.4f\n", label, provider.versionName ? provider.versionName : chosen_name, idtext, sz, rw, rh, scene ? "moving" : "still", p95, p99, swing);
+                if (scene && vcnt && !vvar) {      // (2026-11-15) V|name|version|size|render|scene|index|what|mean ms|calls (index -1 = before the first dispatch, -2 = the whole call)
+                    const char* vn = provider.versionName ? provider.versionName : chosen_name;
+                    H->Say("V|%s|%s%s|%s|%ux%u|moving|-1|start|%.4f|%d\n", label, vn, idtext, sz, rw, rh, vsum[0] / vcnt, vcnt);
+                    for (int i = 0; i < vmax; ++i) H->Say("V|%s|%s%s|%s|%ux%u|moving|%d|%s|%.4f|%d\n", label, vn, idtext, sz, rw, rh, i, vnm[i], vsum[i + 1] / vcnt, vcnt);
+                    H->Say("V|%s|%s%s|%s|%ux%u|moving|-2|whole call|%.4f|%d\n", label, vn, idtext, sz, rw, rh, vsum[MAXD + 1] / vcnt, vcnt);
+                } else if (scene && vvar) H->Say("V|%s|%s%s|%s|%ux%u|moving|-3|dispatch list varies between calls|0|%d\n", label, provider.versionName ? provider.versionName : chosen_name, idtext, sz, rw, rh, vcnt);
                 ffx.DestroyContext(&context, NULL);
             }
             FreeHost(rb); FreeStage();

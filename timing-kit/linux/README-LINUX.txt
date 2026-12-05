@@ -13,7 +13,7 @@ It lists the Protons it finds and asks which to use; Enter takes the first. The 
 If you change Proton for a later run, delete the pfx folder first.
 CachyOS Proton builds work: testers ran the 2026-11-02 and 2026-11-03 kits with proton-cachyos and Proton-CachyOS (Latest, x86_64_v3). An older CachyOS Proton build ended without running in testing here; if yours does, use Proton Experimental or GE-Proton.
 On a Steam Deck use Desktop Mode, plugged in. It takes about 15 minutes on a desktop card, but about 30 to 40 minutes on a Steam Deck (one round of tests takes that long there); `bash run.sh --quick` is a short run. A window asks its questions, then whether to send the result.
-It needs Proton from Steam or umu-run. Nothing is installed: its Wine prefix and results stay in this folder, so deleting the folder removes everything.
+It needs Proton from Steam or umu-run. Nothing is installed: its Wine prefix and results stay in this folder. Outside it, the kit keeps a short settings folder, ~/.local/share/fsr4-timing-kit: the note of which tests finished, and machine-id.txt, a random number so that results sent from the same PC can be grouped (it contains nothing about you or your PC; delete the folder to get a new one).
 On a Steam Deck or a laptop, performance mode gives the best results.
 
 du-nopack, du-shipped: DeckyUpscaler
