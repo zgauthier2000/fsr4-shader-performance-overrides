@@ -142,13 +142,13 @@ Earlier releases: [release pages](docs/releases/README.md), each against the one
 ## Help test it: the timing kit
 
 ### Windows timing kit
-**[Download the Windows timing kit](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-windows-2026-11-14.zip)** (experimental, version 2026-11-14; about 16 MB, and it downloads its tests, about 74 MB, on the first start): unpack, double-click
+**[Download the Windows timing kit](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-12-04/fsr4-timing-kit-windows-2026-12-04.zip)** (experimental, version 2026-12-04; about 36 MB with its songs, and it downloads its tests, about 5 MB, on the first start): unpack, double-click
 `fsr4time.exe`, wait about 15 minutes on a desktop graphics card (a Steam Deck: about 30 to 40 minutes; a Radeon 780M handheld: about 15 to 20 minutes). It times FSR 4 with AMD's shaders and with this project's
 builds on your graphics card, checks that each gives the picture it should, and offers to send the result. Reports are in from more
 than twenty graphics chips so far; every further card helps, including GeForce and Intel Arc.
 
 ### Linux timing kit
-**[Download the Linux and Steam Deck timing kit](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-linux-2026-11-14.tar.gz)** (experimental, version 2026-11-14; about 54 MB, plus about 66 MB of tests it downloads on the first start): unpack, and in a terminal in that folder run
+**[Download the Linux and Steam Deck timing kit](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-12-04/fsr4-timing-kit-linux-2026-12-04.tar.gz)** (experimental, version 2026-12-04; about 73 MB with its songs, plus about 5 MB of tests it downloads on the first start): unpack, and in a terminal in that folder run
 `bash run.sh`, choose a Proton if it asks, then wait about 15 minutes (on a Steam Deck about 30 to 40 minutes: one round of tests takes that long there). It runs the same tests as the Windows kit under Proton, with Proton from Steam or `umu-run`. On a Steam Deck, use Desktop Mode, plugged in.
 
 Optional: the kit asks for a name or nickname for the [thank-you page](docs/thanks.md).

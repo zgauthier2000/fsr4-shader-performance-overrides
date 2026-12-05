@@ -353,7 +353,7 @@ on the same inputs on every machine, so results from different GPUs can be compa
 
 ## Linux and Steam Deck (experimental)
 
-[`fsr4-timing-kit-linux-2026-11-14.tar.gz`](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-linux-2026-11-14.tar.gz) (about 54 MB, plus about 66 MB of tests it downloads on the first start; version 2026-11-14): unpack it, and in a terminal in that folder run `bash run.sh`. On a Steam Deck use Desktop Mode, plugged in. It takes about 15 minutes; `bash run.sh --quick` is a short run.
+[`fsr4-timing-kit-linux-2026-12-04.tar.gz`](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-12-04/fsr4-timing-kit-linux-2026-12-04.tar.gz) (about 73 MB with its songs, plus about 5 MB of tests it downloads on the first start; version 2026-12-04): unpack it, and in a terminal in that folder run `bash run.sh`. On a Steam Deck use Desktop Mode, plugged in. It takes about 15 minutes; `bash run.sh --quick` is a short run.
 
 It runs the Windows kit's program and test DLLs under Proton, and sends the same kind of report, marked as Wine/Proton. It lists the Protons it finds and asks which to use, and the report names the one used. CachyOS Proton builds did not start the kit in testing, so use another for now. It needs Proton from Steam (Proton Experimental works), a system-installed Proton or `umu-run`, and installs nothing: its Wine prefix and results stay in the folder. Figures under Proton are not Windows figures: the drivers differ.
 
@@ -367,7 +367,7 @@ The kit has an optional music player: during the timing runs, Space starts the m
 
 ## Windows (experimental)
 
-[`fsr4-timing-kit-windows-2026-11-14.zip`](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-windows-2026-11-14.zip) (about 16 MB, plus about 74 MB of tests it downloads on the first start; version 2026-11-14; it takes each DLL out of its pack only while it times it, so at most one, up to about 70 MB, is on disk) is a different program for the same purpose. Unpack it, close games and
+[`fsr4-timing-kit-windows-2026-12-04.zip`](https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-12-04/fsr4-timing-kit-windows-2026-12-04.zip) (about 36 MB with its songs, plus about 5 MB of tests it downloads on the first start; version 2026-12-04; it takes each DLL out of its pack only while it times it, so at most one, up to about 70 MB, is on disk) is a different program for the same purpose. Unpack it, close games and
 browsers, and double-click `fsr4time.exe`. It takes about 15 minutes: it times in rounds until then (on an RX 7800 XT under Proton, six
 rounds in 14.6 minutes). A chip that needs more than ten minutes for one round stops after it; one that needs between 7.5 and
 ten does two, up to about 20 minutes. A Steam Deck needs about an hour or more for its one round (reports so far: 58 to 82 minutes).
@@ -380,6 +380,8 @@ The summary and `results-raw.txt` are saved in the unpacked folder. It runs the 
 shows "(Wine/Proton)". Figures under Proton are not Windows figures: the drivers differ.
 
 Kits up to version 2026-10-25.2 also had a study run for RDNA2 and RDNA3 (`run-study.cmd`); version 2026-10-28 has none.
+
+**New in version 2026-12-04:** when a test pack asks for it, the kit times that pack's listed builds pass by pass on its own, once after its first round, so no option is needed (`--passes` still does it straight away); the time comes out of the usual 15 minutes, so a run gets longer only on a chip where one round already fills them. Per-pass timing now also covers the Performance preset. A new kit version is shown in a frame with an offer to open its page, and the kit stores a random number (not taken from your hardware) so that results sent from the same PC can be grouped.
 
 **New in version 2026-11-14:** times FSR 4 for Vulkan games: `vk-amd-412-reference` (AMD's FSR 4.1.2 Vulkan DLL from its FidelityFX SDK 2.4.0) and `vk-exact-r3-test` (a test build of it with this project's faster exact network steps, same picture), on RX 6000 / RX 7000 cards and the built-in graphics of the same families, on Windows and under Proton; a progress bar with the time left; the Up / Down arrows set the music volume; when a test DLL does not finish in time, the other test DLLs of the same kind are skipped; Vulkan runs no longer keep the processor busy while they check the pictures. New test builds `lt143-test` / `lt144-test` (this release's 4.1.2l-lossy with one memory location moved, the fix for a flickering band at the top of the screen in one report) and `n-lossy-<flavor>-n16` (lossy with one more rule for skipped frames). Three new songs. Kits from 2026-11-11 keep working and are told about this version; the new tests need this version.
 
