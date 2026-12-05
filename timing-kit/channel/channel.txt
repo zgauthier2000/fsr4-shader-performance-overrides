@@ -1,5 +1,5 @@
 fsr4-kit-channel 1
-serial 45
+serial 46
 pack.windows.serial 45
 pack.windows.version 2026-12-04w
 pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-04w.pack
@@ -8,6 +8,7 @@ pack.windows.sha256 507151722e23eec09bc4aeed15a10a8e78d9a23eda5d99a4a3b2fa43bf09
 pack.windows.min_build 4
 pack.windows.busy none
 pack.windows.passes lt1-reference,lt135-test,lt184-test,lt185-test,lt186-test,lt187-test,lt188-test
+pack.windows.passes_auto 1
 pack.linux.serial 45
 pack.linux.version 2026-12-04l
 pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-04l.pack
@@ -16,20 +17,21 @@ pack.linux.sha256 73190763411a866062e85afd59496ecb6a23976a5ede0091dd8cbcd354f1c6
 pack.linux.min_build 4
 pack.linux.busy none
 pack.linux.passes lt1-reference,lt135-test,lt184-test,lt185-test,lt186-test,lt187-test,lt188-test
-pack.windows.note New: lt184-test to lt188-test time the Cyboman beta (Lite model) with fixed settings: network grid /2.25 and /3.5, each with fast history on and off, and skipping every other frame. They are compared with lt135-test (exact Lite). Please run this pack with per-pass timing: on Windows, open a command prompt in the kit folder and type  fsr4time.exe --passes  and on Linux type  bash run.sh --passes  in the kit folder. It times every pass on its own and takes a few minutes longer. Reports from built-in graphics (Radeon 780M, 880M, 890M, Steam Deck) are wanted most. The pictures of these test builds are not meaningful. The older tests are gone from this pack.
-pack.linux.note New: lt184-test to lt188-test time the Cyboman beta (Lite model) with fixed settings: network grid /2.25 and /3.5, each with fast history on and off, and skipping every other frame. They are compared with lt135-test (exact Lite). Please run this pack with per-pass timing: on Windows, open a command prompt in the kit folder and type  fsr4time.exe --passes  and on Linux type  bash run.sh --passes  in the kit folder. It times every pass on its own and takes a few minutes longer. Reports from built-in graphics (Radeon 780M, 880M, 890M, Steam Deck) are wanted most. The pictures of these test builds are not meaningful. The older tests are gone from this pack.
+pack.linux.passes_auto 1
+pack.windows.note New: lt184-test to lt188-test time the Cyboman beta (Lite model) with fixed settings: network grid /2.25 and /3.5, each with fast history on and off, and skipping every other frame. They are compared with lt135-test (exact Lite). Please run this pack with per-pass timing: on Windows, open a command prompt in the kit folder and type  fsr4time.exe --passes  and on Linux type  bash run.sh --passes  in the kit folder. It times every pass on its own and takes a few minutes longer. Kit 2026-12-04 and later do this without the option. Reports from built-in graphics (Radeon 780M, 880M, 890M, Steam Deck) are wanted most. The pictures of these test builds are not meaningful. The older tests are gone from this pack.
+pack.linux.note New: lt184-test to lt188-test time the Cyboman beta (Lite model) with fixed settings: network grid /2.25 and /3.5, each with fast history on and off, and skipping every other frame. They are compared with lt135-test (exact Lite). Please run this pack with per-pass timing: on Windows, open a command prompt in the kit folder and type  fsr4time.exe --passes  and on Linux type  bash run.sh --passes  in the kit folder. It times every pass on its own and takes a few minutes longer. Kit 2026-12-04 and later do this without the option. Reports from built-in graphics (Radeon 780M, 880M, 890M, Steam Deck) are wanted most. The pictures of these test builds are not meaningful. The older tests are gone from this pack.
 music.serial 5
 music.version 2026-11-24
 music.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/music-2026-11-24.zip
 music.size 35352279
 music.sha256 b7988a6519606b60f669400c781096fa4c6db58e07ca4b6d927fd3b4a4323424
 music.min_build 3
-program.windows.build 4
-program.windows.version 2026-11-14
-program.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-windows-2026-11-14.zip
-program.linux.build 4
-program.linux.version 2026-11-14
-program.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/fsr4-timing-kit-linux-2026-11-14.tar.gz
-program.note This version can also time FSR 4 for Vulkan games (on RX 6000 and RX 7000 cards), shows a progress bar with the time left, and brings three new songs.
-message Kit 2026-11-14 is the newest version. If yours is older, the new tests (Vulkan and more) need it: https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/tag/timing-kit-2026-11-14
-sig fb1e4052a9e5ad903e18ca47ef027c2b5a2247d80cb16b982f64b812618bdd7dd4c259dd1e00175717e70bb8c12213f1d471aff6adc77738255abd241256170e
+program.windows.build 5
+program.windows.version 2026-12-04
+program.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-12-04/fsr4-timing-kit-windows-2026-12-04.zip
+program.linux.build 5
+program.linux.version 2026-12-04
+program.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-12-04/fsr4-timing-kit-linux-2026-12-04.tar.gz
+program.note This version times a test pack's listed builds pass by pass on its own when the pack asks for it (no option needed), shows a new kit version in a frame and offers to open its page, and stores a random number so that results sent from the same PC can be grouped (nothing about you or your PC).
+message Kit 2026-12-04 is the newest version. Older kits still run the current tests, but this one also times them pass by pass without any option: https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/tag/timing-kit-2026-12-04
+sig c8320122040cdd0b86730cc39a8e9c919a7143544fc91fef55af9ef230e88353185d0439fe072bd538be303a7114c11f2a08be4af98dd508f985f8224a395102
