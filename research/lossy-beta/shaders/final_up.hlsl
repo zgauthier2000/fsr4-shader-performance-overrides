@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// BETA: code, shaders, weights, file layout, settings and names may still change until it is out of beta.
+// BETA, NOT RECOMMENDED TO BUILD ON: developers, please do not base other projects on this. It may change or be removed without notice until it is out of beta.
 // 4K final pass: history blend + filter from the heads (NS)
-Texture2D<float4> tHist : register(t0); Texture2D<float2> tMV : register(t1); Texture2D<float> tDepth : register(t2); Texture2D<float4> tCol : register(t3); Texture2D<float> tExp : register(t6); Texture2D<float4> tHeads : register(t9); Texture2D<float> tExp2 : register(t17);
+Texture2D<float4> tHist : register(t0); Texture2D<float2> tMV : register(t1);
+#if defined(DMVF_A) || defined(DMVF_B)
+Texture2D<float2> tMVD : register(t5);
+#endif
+ Texture2D<float> tDepth : register(t2); Texture2D<float4> tCol : register(t3); Texture2D<float> tExp : register(t6); Texture2D<float4> tHeads : register(t9); Texture2D<float> tExp2 : register(t17);
 RWTexture2D<float4> uHist : register(u1); RWTexture2D<float4> uOut : register(u2); RWTexture2D<float> uExp : register(u9); SamplerState smp : register(s0);
 cbuffer CB : register(b1) { float4 c0, c1, c2, c3; uint4 c4; float4 c5; float4 c6, c7, c8; };      // FSR 4's frame constants; c4 = out w, out h, reset, render w; c5 = asuint(render h), pre exposure, previous pre exposure, 0; c8 = own (inverted depth)
 static const float G = -3.2654933929443359375;
@@ -41,12 +45,23 @@ float3 itm(float3 v) { return max((exp2(max(v, 0.0) * 12.28870391845703125) - 1.
 #else
   { int3 xs = int3(rm.x, r0.x, rp.x), ys = int3(rm.y, r0.y, rp.y); [unroll] for (int a = 0; a < 3; a++) [unroll] for (int b = 0; b < 3; b++) { if (a == 1 && b == 1) continue; int2 t = int2(xs[a], ys[b]); float dd = tDepth.Load(int3(t, 0)); if (inv ? dd > best : dd < best) { best = dd; bp = t; } } }
 #endif
+#if defined(DMVF_A)
+  float2 mv = tMVD.Load(int3(P, 0)).xy * c2.xy * (REN / OUTS); bool ok = !(any(isnan(mv)) || any(isinf(mv)) || any(mv > 1e6)); if (!ok) mv = 0.0;      // (12-04) display-res motion read at this output pixel
+#elif defined(DMVF_B)
+  float2 mv = tMVD.Load(int3(clamp(int2((float2(bp) + 0.5) / S), int2(0, 0), int2(OUTS) - 1), 0)).xy * c2.xy * (REN / OUTS); bool ok = !(any(isnan(mv)) || any(isinf(mv)) || any(mv > 1e6)); if (!ok) mv = 0.0;      // (12-04) display-res motion at the output pixel of the nearest-depth render pixel
+#else
   float2 mv = tMV.Load(int3(bp, 0)).xy * c2.xy; bool ok = !(any(isnan(mv)) || any(isinf(mv)) || any(mv > 1e6)); if (!ok) mv = 0.0;
+#endif
   float2 hp = select(abs(mv) <= 0.03125 / OUTS, float2(0.0, 0.0), mv) * OUTS + X; bool inside = ok && all(hp >= 0.0) && all(hp <= OUTS - 1.0); bool reset = c4.z != 0; float3 pre = reset ? cur : 0.0;
   if (ok && !reset) {
     float3 hc = 0.0;
+#if defined(EDGEH)
+    { float2 hpS = clamp(hp, 0.0, OUTS - 1.0);      // (12-04, dark edge line) history just off-screen: the nearest edge history, as the AMD prepass clamps (was black)
+      float2 u = hpS + 0.5, fl = floor(u - 0.5), cp = fl + 0.5, qq = u - cp, hh = qq * 0.5, q2 = qq * qq, q15 = qq * 1.5, w0 = ((1.0 - hh) * qq - 0.5) * qq, w2 = ((2.0 - q15) * qq + 0.5) * qq, w3 = (hh - 0.5) * q2, w12 = ((q15 - 2.5) * q2 + 1.0) + w2;
+#else
     if (inside) {
       float2 u = hp + 0.5, fl = floor(u - 0.5), cp = fl + 0.5, qq = u - cp, hh = qq * 0.5, q2 = qq * qq, q15 = qq * 1.5, w0 = ((1.0 - hh) * qq - 0.5) * qq, w2 = ((2.0 - q15) * qq + 0.5) * qq, w3 = (hh - 0.5) * q2, w12 = ((q15 - 2.5) * q2 + 1.0) + w2;
+#endif
       float2 u0 = (fl - 0.5) / OUTS, u1 = (w2 / w12 + cp) / OUTS, u3 = (fl + 2.5) / OUTS;
 #define T(x_, y_) tHist.SampleLevel(smp, float2(x_, y_), 0.0).rgb
       hc = (T(u1.x, u1.y) * w12.x + T(u0.x, u1.y) * w0.x + T(u3.x, u1.y) * w3.x) * w12.y + (T(u1.x, u0.y) * w12.x + T(u0.x, u0.y) * w0.x + T(u3.x, u0.y) * w3.x) * w0.y + (T(u1.x, u3.y) * w12.x + T(u0.x, u3.y) * w0.x + T(u3.x, u3.y) * w3.x) * w3.y;

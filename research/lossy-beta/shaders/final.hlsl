@@ -1,7 +1,15 @@
+// (2026-12-05) QW on by default: tap weights from per-row / per-column terms, 2x2 weights separable. -D NOQW = the earlier form.
+#ifndef NOQW
+#define QW
+#endif
 // SPDX-License-Identifier: GPL-2.0-or-later
-// BETA: code, shaders, weights, file layout, settings and names may still change until it is out of beta.
+// BETA, NOT RECOMMENDED TO BUILD ON: developers, please do not base other projects on this. It may change or be removed without notice until it is out of beta.
 // 4K final pass: history blend + filter from the heads (NS)
-Texture2D<float4> tHist : register(t0); Texture2D<float2> tMV : register(t1); Texture2D<float> tDepth : register(t2); Texture2D<float4> tCol : register(t3); Texture2D<float> tExp : register(t6); Texture2D<float4> tHeads : register(t9); Texture2D<float> tExp2 : register(t17);
+Texture2D<float4> tHist : register(t0); Texture2D<float2> tMV : register(t1);
+#if defined(DMVF_A) || defined(DMVF_B)
+Texture2D<float2> tMVD : register(t5);
+#endif
+ Texture2D<float> tDepth : register(t2); Texture2D<float4> tCol : register(t3); Texture2D<float> tExp : register(t6); Texture2D<float4> tHeads : register(t9); Texture2D<float> tExp2 : register(t17);
 RWTexture2D<float4> uHist : register(u1);
 #ifdef DIAG16
 RWTexture2D<float4> uH16 : register(u10);
@@ -43,9 +51,29 @@ float3 itm(float3 v) { return max((exp2(max(v, 0.0) * 12.28870391845703125) - 1.
   float4 q = tHeads.SampleLevel(smp, (X + 0.5) / OUTS, 0.0);
   float e1 = exp2(q.x), e2 = exp2(-q.x), A = 2.0 / (exp2(-q.y) + 1.0), B = 2.0 / (exp2(-q.z) + 1.0), al = 1.0 / (exp2(-q.w) + 1.0), rho = ((e1 - e2) / (e2 + e1)) * 2.0 * A * B, A2 = A * A, B2 = B * B;
   int2 r = int2(round(j)), f0 = int2(floor(j)), mx = RDi - 1; float3 cs = 0.0, fs = 0.0, lo_ = 1e9, hi_ = -1e9; float cw = 0.0, fw = 0.0, wm = 0.0; float2 IS = OUTS / REN;
+#ifdef QW
+  // (2026-12-05) QW: the 9 tap weights from per-row / per-column terms (computed once), the 2x2 weights separable (exp2(a) * exp2(b)); same kernel, last-bit rounding differs
+  float2 g0q = float2(r) - j; float3 gXq = g0q.x + float3(-1.0, 0.0, 1.0), gYq = g0q.y + float3(-1.0, 0.0, 1.0), dXq = gXq * KU.x, dYq = gYq * KU.y;
+  float3 qXq = dXq * dXq * (A2 * G), qYq = dYq * dYq * (B2 * G), rXq = dXq * (rho * G);
+  float3 mXq = float3(r.x - 1 >= 0 ? 1.0 : 0.0, r.x >= 0 ? 1.0 : 0.0, r.x + 1 >= 0 ? 1.0 : 0.0), mYq = float3(r.y - 1 >= 0 ? 1.0 : 0.0, r.y >= 0 ? 1.0 : 0.0, r.y + 1 >= 0 ? 1.0 : 0.0);
+  float3 vXq, vYq; [unroll] for (int iq = 0; iq < 3; iq++) { int txq = r.x + iq - 1, tyq = r.y + iq - 1; float axq = gXq[iq] * IS.x, ayq = gYq[iq] * IS.y;
+    vXq[iq] = (txq >= f0.x && txq <= f0.x + 1) ? exp2(axq * axq * G) : 0.0; vYq[iq] = (tyq >= f0.y && tyq <= f0.y + 1) ? exp2(ayq * ayq * G) : 0.0; }
+#endif
   [unroll] for (int y = -1; y <= 1; y++) [unroll] for (int x = -1; x <= 1; x++) {
-    int2 t = r + int2(x, y); float2 g = float2(t) - j; float3 c = TAP(int3(clamp(t, 0, mx), 0)); float2 d = g * KU; float w = (t.x < 0 || t.y < 0) ? 0.0 : exp2(((d.y * rho + d.x * A2) * d.x + d.y * d.y * B2) * G);
-    fs += w * c; fw += w; lo_ = min(lo_, c); hi_ = max(hi_, c); bool in2 = t.x >= f0.x && t.x <= f0.x + 1 && t.y >= f0.y && t.y <= f0.y + 1; float2 gg = g * IS; float v = in2 ? exp2((gg.x * gg.x + gg.y * gg.y) * G) : 0.0; cs += v * c; cw += v; wm = max(wm, v); }
+    int2 t = r + int2(x, y); float2 g = float2(t) - j; float3 c = TAP(int3(clamp(t, 0, mx), 0)); 
+#ifdef QW
+    float w = mXq[x + 1] * mYq[y + 1] * exp2(qXq[x + 1] + qYq[y + 1] + rXq[x + 1] * dYq[y + 1]);
+#else
+    float2 d = g * KU; float w = (t.x < 0 || t.y < 0) ? 0.0 : exp2(((d.y * rho + d.x * A2) * d.x + d.y * d.y * B2) * G);
+#endif
+   
+    fs += w * c; fw += w; lo_ = min(lo_, c); hi_ = max(hi_, c); 
+#ifdef QW
+    float v = vXq[x + 1] * vYq[y + 1];
+#else
+    bool in2 = t.x >= f0.x && t.x <= f0.x + 1 && t.y >= f0.y && t.y <= f0.y + 1; float2 gg = g * IS; float v = in2 ? exp2((gg.x * gg.x + gg.y * gg.y) * G) : 0.0;
+#endif
+    cs += v * c; cw += v; wm = max(wm, v); }
   float3 cur = cs / cw, filt = fs / fw; wm *= 0.100000001490116119384765625;
   int2 rm = int2(round(bs + S * (X - 1.0))), r0 = int2(round(bs + S * X)), rp = int2(round(bs + S * (X + 1.0))), bp = r0; float best = tDepth.Load(int3(r0, 0)); int2 lo = min(rm, r0), hi = max(rp, r0); bool inv = c8.x != 0.0;
 #if defined(FAST) || defined(D5)
@@ -53,12 +81,23 @@ float3 itm(float3 v) { return max((exp2(max(v, 0.0) * 12.28870391845703125) - 1.
 #else
   { int3 xs = int3(rm.x, r0.x, rp.x), ys = int3(rm.y, r0.y, rp.y); [unroll] for (int a = 0; a < 3; a++) [unroll] for (int b = 0; b < 3; b++) { if (a == 1 && b == 1) continue; int2 t = int2(xs[a], ys[b]); float dd = tDepth.Load(int3(t, 0)); if (inv ? dd > best : dd < best) { best = dd; bp = t; } } }
 #endif
+#if defined(DMVF_A)
+  float2 mv = tMVD.Load(int3(P, 0)).xy * c2.xy * (REN / OUTS); bool ok = !(any(isnan(mv)) || any(isinf(mv)) || any(mv > 1e6)); if (!ok) mv = 0.0;      // (12-04) display-res motion read at this output pixel
+#elif defined(DMVF_B)
+  float2 mv = tMVD.Load(int3(clamp(int2((float2(bp) + 0.5) / S), int2(0, 0), int2(OUTS) - 1), 0)).xy * c2.xy * (REN / OUTS); bool ok = !(any(isnan(mv)) || any(isinf(mv)) || any(mv > 1e6)); if (!ok) mv = 0.0;      // (12-04) display-res motion at the output pixel of the nearest-depth render pixel
+#else
   float2 mv = tMV.Load(int3(bp, 0)).xy * c2.xy; bool ok = !(any(isnan(mv)) || any(isinf(mv)) || any(mv > 1e6)); if (!ok) mv = 0.0;
+#endif
   float2 hp = select(abs(mv) <= 0.03125 / OUTS, float2(0.0, 0.0), mv) * OUTS + X; bool inside = ok && all(hp >= 0.0) && all(hp <= OUTS - 1.0); bool reset = c4.z != 0; float3 pre = reset ? cur : 0.0;
   if (ok && !reset) {
     float3 hc = 0.0;
+#if defined(EDGEH)
+    { float2 hpS = clamp(hp, 0.0, OUTS - 1.0);      // (12-04, dark edge line) history just off-screen: the nearest edge history, as the AMD prepass clamps (was black)
+      float2 u = hpS + 0.5, fl = floor(u - 0.5), cp = fl + 0.5, qq = u - cp, hh = qq * 0.5, q2 = qq * qq, q15 = qq * 1.5, w0 = ((1.0 - hh) * qq - 0.5) * qq, w2 = ((2.0 - q15) * qq + 0.5) * qq, w3 = (hh - 0.5) * q2, w12 = ((q15 - 2.5) * q2 + 1.0) + w2;
+#else
     if (inside) {
       float2 u = hp + 0.5, fl = floor(u - 0.5), cp = fl + 0.5, qq = u - cp, hh = qq * 0.5, q2 = qq * qq, q15 = qq * 1.5, w0 = ((1.0 - hh) * qq - 0.5) * qq, w2 = ((2.0 - q15) * qq + 0.5) * qq, w3 = (hh - 0.5) * q2, w12 = ((q15 - 2.5) * q2 + 1.0) + w2;
+#endif
       float2 u0 = (fl - 0.5) / OUTS, u1 = (w2 / w12 + cp) / OUTS, u3 = (fl + 2.5) / OUTS;
 #define T(x_, y_) tHist.SampleLevel(smp, float2(x_, y_), 0.0).rgb
       #if defined(HLOAD)
