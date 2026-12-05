@@ -75,8 +75,8 @@ Time per pass (when a test pack asks for it)
   Some test packs ask for a few of their builds to be timed pass by pass: the time of each step of
   the upscaler rather than the whole. The kit then does this once, after its first round, and says
   so on screen ("timing 7 of the tests pass by pass"); the progress bar shows which DLL it is on.
-  - It needs no option and does not make the run longer: the time comes out of the usual 15 minutes,
-    so there are fewer repeat rounds instead. On a slow chip it can take a while.
+  - It needs no option. Its time comes out of the usual 15 minutes, so there are fewer repeat rounds
+    instead; on a slow chip, where one round already fills that time, the run gets longer.
   - It times the Balanced and Performance presets at 1080p, 1440p and 4K (only 1080p and 4K with
     --quick). The lines start with T|; they go in the same report.
   - Older kit versions did this only when started with --passes; that option still works and does
