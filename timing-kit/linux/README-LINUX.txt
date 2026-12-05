@@ -15,6 +15,7 @@ CachyOS Proton builds work: testers ran the 2026-11-02 and 2026-11-03 kits with 
 On a Steam Deck use Desktop Mode, plugged in. It takes about 15 minutes on a desktop card, but about 30 to 40 minutes on a Steam Deck (one round of tests takes that long there); `bash run.sh --quick` is a short run. A window asks its questions, then whether to send the result.
 It needs Proton from Steam or umu-run. Nothing is installed: its Wine prefix and results stay in this folder. Outside it, the kit keeps a short settings folder, ~/.local/share/fsr4-timing-kit: the note of which tests finished, and machine-id.txt, a random number so that results sent from the same PC can be grouped (it contains nothing about you or your PC; delete the folder to get a new one).
 On a Steam Deck or a laptop, performance mode gives the best results.
+When a test pack asks for per-pass timing, the kit does it on its own after the first round (README.txt, "Time per pass"); `bash run.sh --passes` still does it straight away.
 
 du-nopack, du-shipped: DeckyUpscaler
   These slots are FSR 4.1.2 Lite through DeckyUpscaler, a Steam Deck plugin by doodlum (https://github.com/doodlum/DeckyUpscaler, MIT), included with its author's permission.
