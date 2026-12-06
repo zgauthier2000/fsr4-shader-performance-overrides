@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="Two charts of the downloads of the release files. Total at each day's reading: 2026-11-21 34,211, 2026-11-22 34,480, 2026-11-23 35,120, 2026-11-24 35,579, 2026-11-25 35,879, 2026-11-26 36,144, 2026-11-27 36,641, 2026-11-28 37,070, 2026-11-29 37,462, 2026-11-30 37,907, 2026-12-01 38,471, 2026-12-03 39,118, 2026-12-04 39,533, 2026-12-05 40,195. Downloads added per day: 2026-11-21 306, 2026-11-22 269, 2026-11-23 640, 2026-11-24 459, 2026-11-25 300, 2026-11-26 265, 2026-11-27 497, 2026-11-28 429, 2026-11-29 392, 2026-11-30 445, 2026-12-01 564, 2026-12-03 647, 2026-12-04 415, 2026-12-05 662.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="Two charts of the downloads of the release files. Total at each day's reading: 2026-11-22 34,480, 2026-11-23 35,120, 2026-11-24 35,579, 2026-11-25 35,879, 2026-11-26 36,144, 2026-11-27 36,641, 2026-11-28 37,070, 2026-11-29 37,462, 2026-11-30 37,907, 2026-12-01 38,471, 2026-12-03 39,118, 2026-12-04 39,533, 2026-12-05 40,195, 2026-12-06 40,780. Downloads added per day: 2026-11-22 269, 2026-11-23 640, 2026-11-24 459, 2026-11-25 300, 2026-11-26 265, 2026-11-27 497, 2026-11-28 429, 2026-11-29 392, 2026-11-30 445, 2026-12-01 564, 2026-12-03 647, 2026-12-04 415, 2026-12-05 662, 2026-12-06 585.">
 <rect width="760" height="440" fill="#fcfcfb"/>
 <text x="24.0" y="30.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="600" text-anchor="start" fill="#0b0b0b">Downloads of the release files</text>
-<text x="24.0" y="48.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#52514e">All files of all releases, at each day's reading (UTC). Total now: 40,195.</text>
+<text x="24.0" y="48.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#52514e">All files of all releases, at each day's reading (UTC). Total now: 40,780.</text>
 <text x="24.0" y="80.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#0b0b0b">Total downloads</text>
 <line x1="64" y1="212.0" x2="736" y2="212.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56.0" y="216.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#898781">10,000</text>
@@ -13,9 +13,9 @@
 <text x="56.0" y="126.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#898781">40,000</text>
 <line x1="64" y1="92.0" x2="736" y2="92.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56.0" y="96.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#898781">50,000</text>
-<polyline points="94.0,202.2 105.3,200.3 116.7,197.3 128.0,194.5 139.3,192.2 150.7,189.9 162.0,188.1 173.3,186.2 184.7,184.4 196.0,182.7 207.3,180.4 218.7,178.6 230.0,176.9 241.3,174.8 252.7,173.5 264.0,172.4 275.3,171.7 286.7,171.1 298.0,170.5 309.3,167.3 320.7,165.5 332.0,164.3 343.3,162.4 354.7,161.0 366.0,159.9 377.3,159.0 388.7,156.8 400.0,154.5 411.3,153.0 422.7,150.7 434.0,149.6 445.3,148.8 456.7,147.6 468.0,146.9 479.3,145.9 490.7,144.9 502.0,143.9 513.3,143.2 524.7,142.5 536.0,141.2 547.3,140.3 558.7,139.4 570.0,138.6 581.3,136.6 592.7,135.3 604.0,134.4 615.3,133.6 626.7,132.1 638.0,130.8 649.3,129.6 660.7,128.3 672.0,126.6 683.3,124.6 694.7,123.4 706.0,121.4" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="94.0,202.2 105.1,200.3 116.3,197.3 127.4,194.5 138.5,192.2 149.6,189.9 160.8,188.1 171.9,186.2 183.0,184.4 194.1,182.7 205.3,180.4 216.4,178.6 227.5,176.9 238.7,174.8 249.8,173.5 260.9,172.4 272.0,171.7 283.2,171.1 294.3,170.5 305.4,167.3 316.5,165.5 327.7,164.3 338.8,162.4 349.9,161.0 361.1,159.9 372.2,159.0 383.3,156.8 394.4,154.5 405.6,153.0 416.7,150.7 427.8,149.6 438.9,148.8 450.1,147.6 461.2,146.9 472.3,145.9 483.5,144.9 494.6,143.9 505.7,143.2 516.8,142.5 528.0,141.2 539.1,140.3 550.2,139.4 561.3,138.6 572.5,136.6 583.6,135.3 594.7,134.4 605.9,133.6 617.0,132.1 628.1,130.8 639.2,129.6 650.4,128.3 661.5,126.6 672.6,124.6 683.7,123.4 694.9,121.4 706.0,119.7" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>
 <text x="94.0" y="192.2" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#0b0b0b">13,267</text>
-<text x="706.0" y="111.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#0b0b0b">40,195</text>
+<text x="706.0" y="109.7" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#0b0b0b">40,780</text>
 <text x="24.0" y="260.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#0b0b0b">Downloads added since the reading of the day before</text>
 <line x1="64" y1="392.0" x2="736" y2="392.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56.0" y="396.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#898781">0</text>
@@ -25,82 +25,85 @@
 <text x="56.0" y="316.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#898781">1,000</text>
 <line x1="64" y1="272.0" x2="736" y2="272.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="56.0" y="276.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#898781">1,500</text>
-<rect x="101.4" y="340.9" width="7.9" height="51.1" fill="#2a78d6"/>
-<rect x="112.7" y="311.4" width="7.9" height="80.6" fill="#2a78d6"/>
-<rect x="124.0" y="317.5" width="7.9" height="74.5" fill="#2a78d6"/>
-<rect x="135.4" y="330.9" width="7.9" height="61.1" fill="#2a78d6"/>
-<rect x="146.7" y="330.1" width="7.9" height="61.9" fill="#2a78d6"/>
-<rect x="158.0" y="344.1" width="7.9" height="47.9" fill="#2a78d6"/>
-<rect x="169.4" y="343.1" width="7.9" height="48.9" fill="#2a78d6"/>
-<rect x="180.7" y="344.1" width="7.9" height="47.9" fill="#2a78d6"/>
-<rect x="192.0" y="346.1" width="7.9" height="45.9" fill="#2a78d6"/>
-<rect x="203.4" y="331.4" width="7.9" height="60.6" fill="#2a78d6"/>
-<rect x="214.7" y="342.1" width="7.9" height="49.9" fill="#2a78d6"/>
-<rect x="226.0" y="347.8" width="7.9" height="44.2" fill="#2a78d6"/>
-<rect x="237.4" y="335.1" width="7.9" height="56.9" fill="#2a78d6"/>
-<rect x="248.7" y="358.2" width="7.9" height="33.8" fill="#2a78d6"/>
-<rect x="260.0" y="363.0" width="7.9" height="29.0" fill="#2a78d6"/>
-<rect x="271.4" y="372.1" width="7.9" height="19.9" fill="#2a78d6"/>
-<rect x="282.7" y="377.6" width="7.9" height="14.4" fill="#2a78d6"/>
-<rect x="294.0" y="374.6" width="7.9" height="17.4" fill="#2a78d6"/>
-<rect x="305.4" y="308.7" width="7.9" height="83.3" fill="#2a78d6"/>
-<text x="309.3" y="302.7" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#0b0b0b">1,041</text>
-<rect x="316.7" y="342.3" width="7.9" height="49.7" fill="#2a78d6"/>
-<rect x="328.0" y="359.8" width="7.9" height="32.2" fill="#2a78d6"/>
-<rect x="339.4" y="342.6" width="7.9" height="49.4" fill="#2a78d6"/>
-<rect x="350.7" y="353.5" width="7.9" height="38.5" fill="#2a78d6"/>
-<rect x="362.0" y="362.2" width="7.9" height="29.8" fill="#2a78d6"/>
-<rect x="373.4" y="368.7" width="7.9" height="23.3" fill="#2a78d6"/>
-<rect x="384.7" y="334.3" width="7.9" height="57.7" fill="#2a78d6"/>
-<rect x="396.0" y="329.4" width="7.9" height="62.6" fill="#2a78d6"/>
-<rect x="407.4" y="352.9" width="7.9" height="39.1" fill="#2a78d6"/>
-<rect x="418.7" y="330.4" width="7.9" height="61.6" fill="#2a78d6"/>
-<rect x="430.0" y="363.4" width="7.9" height="28.6" fill="#2a78d6"/>
-<rect x="441.4" y="369.0" width="7.9" height="23.0" fill="#2a78d6"/>
-<rect x="452.7" y="360.9" width="7.9" height="31.1" fill="#2a78d6"/>
-<rect x="464.0" y="372.3" width="7.9" height="19.7" fill="#2a78d6"/>
-<rect x="475.4" y="367.7" width="7.9" height="24.3" fill="#2a78d6"/>
-<rect x="486.7" y="365.3" width="7.9" height="26.7" fill="#2a78d6"/>
-<rect x="498.0" y="364.6" width="7.9" height="27.4" fill="#2a78d6"/>
-<rect x="509.4" y="373.6" width="7.9" height="18.4" fill="#2a78d6"/>
-<rect x="520.7" y="373.1" width="7.9" height="18.9" fill="#2a78d6"/>
-<rect x="532.0" y="357.7" width="7.9" height="34.3" fill="#2a78d6"/>
-<rect x="543.4" y="366.7" width="7.9" height="25.3" fill="#2a78d6"/>
-<rect x="554.7" y="367.5" width="7.9" height="24.5" fill="#2a78d6"/>
-<rect x="566.0" y="370.5" width="7.9" height="21.5" fill="#2a78d6"/>
-<rect x="577.4" y="340.8" width="7.9" height="51.2" fill="#2a78d6"/>
-<rect x="588.7" y="355.3" width="7.9" height="36.7" fill="#2a78d6"/>
-<rect x="600.0" y="368.0" width="7.9" height="24.0" fill="#2a78d6"/>
-<rect x="611.4" y="370.8" width="7.9" height="21.2" fill="#2a78d6"/>
-<rect x="622.7" y="352.2" width="7.9" height="39.8" fill="#2a78d6"/>
-<rect x="634.0" y="357.7" width="7.9" height="34.3" fill="#2a78d6"/>
-<rect x="645.4" y="360.6" width="7.9" height="31.4" fill="#2a78d6"/>
-<rect x="656.7" y="356.4" width="7.9" height="35.6" fill="#2a78d6"/>
-<rect x="668.0" y="346.9" width="7.9" height="45.1" fill="#2a78d6"/>
-<rect x="679.4" y="340.2" width="7.9" height="51.8" fill="#2a78d6"/>
-<rect x="690.7" y="358.8" width="7.9" height="33.2" fill="#2a78d6"/>
-<rect x="702.0" y="339.0" width="7.9" height="53.0" fill="#2a78d6"/>
-<text x="139.3" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-15</text>
-<text x="139.3" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-15</text>
-<text x="196.0" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-20</text>
-<text x="196.0" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-20</text>
-<text x="252.7" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-25</text>
-<text x="252.7" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-25</text>
-<text x="309.3" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-30</text>
-<text x="309.3" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-30</text>
-<text x="366.0" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-04</text>
-<text x="366.0" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-04</text>
-<text x="422.7" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-09</text>
-<text x="422.7" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-09</text>
-<text x="479.3" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-14</text>
-<text x="479.3" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-14</text>
-<text x="536.0" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-19</text>
-<text x="536.0" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-19</text>
-<text x="592.7" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-24</text>
-<text x="592.7" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-24</text>
-<text x="649.3" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-29</text>
-<text x="649.3" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-29</text>
-<text x="706.0" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">12-05</text>
-<text x="706.0" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">12-05</text>
+<rect x="101.2" y="340.9" width="7.8" height="51.1" fill="#2a78d6"/>
+<rect x="112.4" y="311.4" width="7.8" height="80.6" fill="#2a78d6"/>
+<rect x="123.5" y="317.5" width="7.8" height="74.5" fill="#2a78d6"/>
+<rect x="134.6" y="330.9" width="7.8" height="61.1" fill="#2a78d6"/>
+<rect x="145.7" y="330.1" width="7.8" height="61.9" fill="#2a78d6"/>
+<rect x="156.9" y="344.1" width="7.8" height="47.9" fill="#2a78d6"/>
+<rect x="168.0" y="343.1" width="7.8" height="48.9" fill="#2a78d6"/>
+<rect x="179.1" y="344.1" width="7.8" height="47.9" fill="#2a78d6"/>
+<rect x="190.3" y="346.1" width="7.8" height="45.9" fill="#2a78d6"/>
+<rect x="201.4" y="331.4" width="7.8" height="60.6" fill="#2a78d6"/>
+<rect x="212.5" y="342.1" width="7.8" height="49.9" fill="#2a78d6"/>
+<rect x="223.6" y="347.8" width="7.8" height="44.2" fill="#2a78d6"/>
+<rect x="234.8" y="335.1" width="7.8" height="56.9" fill="#2a78d6"/>
+<rect x="245.9" y="358.2" width="7.8" height="33.8" fill="#2a78d6"/>
+<rect x="257.0" y="363.0" width="7.8" height="29.0" fill="#2a78d6"/>
+<rect x="268.1" y="372.1" width="7.8" height="19.9" fill="#2a78d6"/>
+<rect x="279.3" y="377.6" width="7.8" height="14.4" fill="#2a78d6"/>
+<rect x="290.4" y="374.6" width="7.8" height="17.4" fill="#2a78d6"/>
+<rect x="301.5" y="308.7" width="7.8" height="83.3" fill="#2a78d6"/>
+<text x="305.4" y="302.7" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#0b0b0b">1,041</text>
+<rect x="312.7" y="342.3" width="7.8" height="49.7" fill="#2a78d6"/>
+<rect x="323.8" y="359.8" width="7.8" height="32.2" fill="#2a78d6"/>
+<rect x="334.9" y="342.6" width="7.8" height="49.4" fill="#2a78d6"/>
+<rect x="346.0" y="353.5" width="7.8" height="38.5" fill="#2a78d6"/>
+<rect x="357.2" y="362.2" width="7.8" height="29.8" fill="#2a78d6"/>
+<rect x="368.3" y="368.7" width="7.8" height="23.3" fill="#2a78d6"/>
+<rect x="379.4" y="334.3" width="7.8" height="57.7" fill="#2a78d6"/>
+<rect x="390.5" y="329.4" width="7.8" height="62.6" fill="#2a78d6"/>
+<rect x="401.7" y="352.9" width="7.8" height="39.1" fill="#2a78d6"/>
+<rect x="412.8" y="330.4" width="7.8" height="61.6" fill="#2a78d6"/>
+<rect x="423.9" y="363.4" width="7.8" height="28.6" fill="#2a78d6"/>
+<rect x="435.1" y="369.0" width="7.8" height="23.0" fill="#2a78d6"/>
+<rect x="446.2" y="360.9" width="7.8" height="31.1" fill="#2a78d6"/>
+<rect x="457.3" y="372.3" width="7.8" height="19.7" fill="#2a78d6"/>
+<rect x="468.4" y="367.7" width="7.8" height="24.3" fill="#2a78d6"/>
+<rect x="479.6" y="365.3" width="7.8" height="26.7" fill="#2a78d6"/>
+<rect x="490.7" y="364.6" width="7.8" height="27.4" fill="#2a78d6"/>
+<rect x="501.8" y="373.6" width="7.8" height="18.4" fill="#2a78d6"/>
+<rect x="512.9" y="373.1" width="7.8" height="18.9" fill="#2a78d6"/>
+<rect x="524.1" y="357.7" width="7.8" height="34.3" fill="#2a78d6"/>
+<rect x="535.2" y="366.7" width="7.8" height="25.3" fill="#2a78d6"/>
+<rect x="546.3" y="367.5" width="7.8" height="24.5" fill="#2a78d6"/>
+<rect x="557.5" y="370.5" width="7.8" height="21.5" fill="#2a78d6"/>
+<rect x="568.6" y="340.8" width="7.8" height="51.2" fill="#2a78d6"/>
+<rect x="579.7" y="355.3" width="7.8" height="36.7" fill="#2a78d6"/>
+<rect x="590.8" y="368.0" width="7.8" height="24.0" fill="#2a78d6"/>
+<rect x="602.0" y="370.8" width="7.8" height="21.2" fill="#2a78d6"/>
+<rect x="613.1" y="352.2" width="7.8" height="39.8" fill="#2a78d6"/>
+<rect x="624.2" y="357.7" width="7.8" height="34.3" fill="#2a78d6"/>
+<rect x="635.3" y="360.6" width="7.8" height="31.4" fill="#2a78d6"/>
+<rect x="646.5" y="356.4" width="7.8" height="35.6" fill="#2a78d6"/>
+<rect x="657.6" y="346.9" width="7.8" height="45.1" fill="#2a78d6"/>
+<rect x="668.7" y="340.2" width="7.8" height="51.8" fill="#2a78d6"/>
+<rect x="679.9" y="358.8" width="7.8" height="33.2" fill="#2a78d6"/>
+<rect x="691.0" y="339.0" width="7.8" height="53.0" fill="#2a78d6"/>
+<rect x="702.1" y="345.2" width="7.8" height="46.8" fill="#2a78d6"/>
+<text x="94.0" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-11</text>
+<text x="94.0" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-11</text>
+<text x="149.6" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-16</text>
+<text x="149.6" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-16</text>
+<text x="205.3" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-21</text>
+<text x="205.3" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-21</text>
+<text x="260.9" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-26</text>
+<text x="260.9" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-26</text>
+<text x="316.5" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-31</text>
+<text x="316.5" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">10-31</text>
+<text x="372.2" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-05</text>
+<text x="372.2" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-05</text>
+<text x="427.8" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-10</text>
+<text x="427.8" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-10</text>
+<text x="483.5" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-15</text>
+<text x="483.5" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-15</text>
+<text x="539.1" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-20</text>
+<text x="539.1" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-20</text>
+<text x="594.7" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-25</text>
+<text x="594.7" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-25</text>
+<text x="650.4" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-30</text>
+<text x="650.4" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">11-30</text>
+<text x="706.0" y="228.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">12-06</text>
+<text x="706.0" y="408.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" text-anchor="middle" fill="#898781">12-06</text>
 <text x="24.0" y="428.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#898781">Readings are not exactly 24 hours apart: the table below gives the hours each one covers.</text>
 </svg>
