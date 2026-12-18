@@ -1,0 +1,712 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Upscaler benchmarks: speed and accuracy</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+.viz-root{color-scheme:light;--surface-1:#fff;--page:#f9f9f9;--text-primary:#191919;--text-secondary:#666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--s2:#f47230;--s3:#00b894;
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text-primary);margin:0;padding:24px}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-1:#191919;--page:#0b0b0b;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--s2:#e76624;--s3:#00a888}
+.card{background:var(--surface-1);border-radius:8px;padding:16px 20px;margin:0 auto 20px;max-width:820px;box-shadow:0 0 0 1px rgba(11,11,11,.08)}
+h1{font-size:20px;margin:0 auto 6px;max-width:800px}h2{font-size:15px;margin:0 0 4px}p.sub,p.cav{color:var(--text-secondary);font-size:12.5px;margin:2px 0 10px;line-height:1.45}
+svg{width:100%;height:auto;display:block}.grid{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--axis);stroke-width:1}
+.halo{paint-order:stroke;stroke:var(--surface-1);stroke-width:3px}.colh{fill:var(--text-primary);font-size:11.5px;font-weight:600}.stem{stroke-width:2}.stem.g-beta,.stem.g-ours{stroke:var(--s1)}.stem.g-amd{stroke:var(--s2)}.stem.g-other{stroke:var(--s3)}.hit{fill:transparent}.row:hover .hit,.row:focus .hit{fill:var(--grid)}.row:focus{outline:none}
+.tick,.val{fill:var(--text-secondary);font-size:11px;font-variant-numeric:tabular-nums}.atitle{fill:var(--text-secondary);font-size:12px}
+.lbl{fill:var(--text-primary);font-size:11px;paint-order:stroke;stroke:var(--surface-1);stroke-width:3px}.rowlbl{fill:var(--text-primary);font-size:11.5px}
+.g-beta{fill:var(--s1)}.g-ours{stroke:var(--s1);stroke-width:2}.g-ours.bar{fill:var(--s1);fill-opacity:.45;stroke:none}.g-amd{fill:var(--s2)}.g-other{fill:var(--s3)}
+.pt{stroke:var(--surface-1);stroke-width:2}.lead{stroke:var(--axis);stroke-width:1}.pt.g-ours{stroke:var(--s1)}.pt:hover,.pt:focus{stroke:var(--text-primary);outline:none}
+.legend{font-size:12px;color:var(--text-secondary);display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 8px}.li{display:inline-flex;gap:6px;align-items:center}
+.li svg{width:16px;height:16px}details{max-width:820px;margin:0 auto}table{border-collapse:collapse;font-size:12px;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:3px 6px;border-bottom:1px solid var(--grid);text-align:right}td:first-child,th:first-child{text-align:left}
+</style></head><body class="viz-root">
+<h1>Upscaler benchmarks: speed and accuracy</h1>
+<div class="card"><h2>Every upscaler: accuracy and speed</h2><p class="sub">Sorted from most to least accurate. Left: accuracy at 1080p relative to AMD FSR 4.1.2 (0 = the same, below 0 = less accurate). Right: upscale time per frame at 1080p and 4K output, shorter is faster.</p><div class="legend"><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="5" class="pt g-beta"><title>Cyboman beta 4 settings (unreleased)</title></circle></svg>Cyboman beta 4 settings (unreleased)</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="4.5" fill="none" class="pt g-ours"><title>Earlier Cyboman releases</title></circle></svg>Earlier Cyboman releases</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" class="pt g-amd"><title>AMD FSR</title></rect></svg>AMD FSR</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0.0,-6.0 L5.5,4.0 L-5.5,4.0 Z" class="pt g-other"><title>Other upscalers</title></path></svg>Other upscalers</span></div><svg viewBox="0 0 800 624" role="img" aria-label="Accuracy and speed of every upscaler">
+<text class="colh" x="434" y="14" text-anchor="end">Accuracy vs AMD FSR 4.1.2 (dB)</text>
+<text class="colh" x="460" y="14">Time at 1080p (ms)</text><text class="colh" x="626" y="14">Time at 4K (ms)</text>
+<line class="grid" x1="434.0" x2="434.0" y1="22" y2="618"/><text class="tick" x="434.0" y="34" text-anchor="middle">0</text>
+<line class="grid" x1="360.9" x2="360.9" y1="22" y2="618"/><text class="tick" x="360.9" y="34" text-anchor="middle">-1</text>
+<line class="grid" x1="287.8" x2="287.8" y1="22" y2="618"/><text class="tick" x="287.8" y="34" text-anchor="middle">-2</text>
+<g class="row" tabindex="0"><title>AMD FSR 4.1.2: 1.014 / 2.147 / 4.875 ms (1080p / 1440p / 4K); 1080p accuracy 39.11 dB</title><rect class="hit" x="0" y="42" width="800" height="22"/>
+<text class="rowlbl" x="230" y="57.0" text-anchor="end">AMD FSR 4.1.2</text>
+<rect x="429.5" y="48.5" width="9" height="9" rx="1.5" class="pt g-amd"></rect>
+<text class="val" x="425.0" y="57.0" text-anchor="end">±0.00</text>
+<path class="bar g-amd" d="M460,47.0 h38.9 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-38.9 Z"/><text class="val" x="506.9" y="57.0">1.01</text>
+<path class="bar g-amd" d="M626,47.0 h47.9 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-47.9 Z"/><text class="val" x="681.9" y="57.0">4.88</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman exact (AMD 4.1.2 picture): 0.854 / 1.408 / 3.114 ms (1080p / 1440p / 4K); 1080p accuracy 39.11 dB (picture identical to AMD FSR 4.1.2)</title><rect class="hit" x="0" y="64" width="800" height="22"/>
+<text class="rowlbl" x="230" y="79.0" text-anchor="end">Cyboman exact (AMD 4.1.2 picture)</text>
+<circle cx="434.0" cy="75.0" r="4.5" fill="none" class="pt g-ours"></circle>
+<text class="val" x="425.0" y="79.0" text-anchor="end">±0.00</text>
+<path class="bar g-ours" d="M460,69.0 h32.3 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-32.3 Z"/><text class="val" x="500.3" y="79.0">0.85</text>
+<path class="bar g-ours" d="M626,69.0 h29.5 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-29.5 Z"/><text class="val" x="663.5" y="79.0">3.11</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman Lite exact (AMD Lite picture): 0.469 / 0.811 / 1.815 ms (1080p / 1440p / 4K); 1080p accuracy 38.94 dB (picture identical to AMD FSR 4.1.2 Lite)</title><rect class="hit" x="0" y="86" width="800" height="22"/>
+<text class="rowlbl" x="230" y="101.0" text-anchor="end">Cyboman Lite exact (AMD Lite picture)</text>
+<line class="stem g-ours" x1="434.0" x2="422.0" y1="97.0" y2="97.0"/>
+<circle cx="422.0" cy="97.0" r="4.5" fill="none" class="pt g-ours"></circle>
+<text class="val" x="413.0" y="101.0" text-anchor="end">-0.16</text>
+<path class="bar g-ours" d="M460,91.0 h16.4 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-16.4 Z"/><text class="val" x="484.4" y="101.0">0.47</text>
+<path class="bar g-ours" d="M626,91.0 h15.9 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-15.9 Z"/><text class="val" x="649.9" y="101.0">1.81</text>
+</g>
+<g class="row" tabindex="0"><title>AMD FSR 4.1.2 Lite: 0.552 / 0.987 / 1.992 ms (1080p / 1440p / 4K); 1080p accuracy 38.94 dB</title><rect class="hit" x="0" y="108" width="800" height="22"/>
+<text class="rowlbl" x="230" y="123.0" text-anchor="end">AMD FSR 4.1.2 Lite</text>
+<line class="stem g-amd" x1="434.0" x2="422.0" y1="119.0" y2="119.0"/>
+<rect x="417.5" y="114.5" width="9" height="9" rx="1.5" class="pt g-amd"></rect>
+<text class="val" x="413.0" y="123.0" text-anchor="end">-0.16</text>
+<path class="bar g-amd" d="M460,113.0 h19.8 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-19.8 Z"/><text class="val" x="487.8" y="123.0">0.55</text>
+<path class="bar g-amd" d="M626,113.0 h17.8 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-17.8 Z"/><text class="val" x="651.8" y="123.0">1.99</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Full Quality /2.5: 0.677 / 1.130 / 2.453 ms (1080p / 1440p / 4K); 1080p accuracy 38.91 dB</title><rect class="hit" x="0" y="130" width="800" height="22"/>
+<text class="rowlbl" x="230" y="145.0" text-anchor="end">Cyboman beta Full Quality /2.5</text>
+<line class="stem g-beta" x1="434.0" x2="419.8" y1="141.0" y2="141.0"/>
+<circle cx="419.8" cy="141.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="410.8" y="145.0" text-anchor="end">-0.19</text>
+<path class="bar g-beta" d="M460,135.0 h25.0 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-25.0 Z"/><text class="val" x="493.0" y="145.0">0.68</text>
+<path class="bar g-beta" d="M626,135.0 h22.6 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-22.6 Z"/><text class="val" x="656.6" y="145.0">2.45</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Lite Quality /2.5: 0.403 / 0.694 / 1.529 ms (1080p / 1440p / 4K); 1080p accuracy 38.82 dB</title><rect class="hit" x="0" y="152" width="800" height="22"/>
+<text class="rowlbl" x="230" y="167.0" text-anchor="end">Cyboman beta Lite Quality /2.5</text>
+<line class="stem g-beta" x1="434.0" x2="413.1" y1="163.0" y2="163.0"/>
+<circle cx="413.1" cy="163.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="404.1" y="167.0" text-anchor="end">-0.29</text>
+<path class="bar g-beta" d="M460,157.0 h13.6 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-13.6 Z"/><text class="val" x="481.6" y="167.0">0.40</text>
+<path class="bar g-beta" d="M626,157.0 h12.9 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-12.9 Z"/><text class="val" x="646.9" y="167.0">1.53</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Full auto: 0.548 / 0.936 / 1.922 ms (1080p / 1440p / 4K); 1080p accuracy 38.80 dB</title><rect class="hit" x="0" y="174" width="800" height="22"/>
+<text class="rowlbl" x="230" y="189.0" text-anchor="end">Cyboman beta Full auto</text>
+<line class="stem g-beta" x1="434.0" x2="411.7" y1="185.0" y2="185.0"/>
+<circle cx="411.7" cy="185.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="402.7" y="189.0" text-anchor="end">-0.31</text>
+<path class="bar g-beta" d="M460,179.0 h19.7 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-19.7 Z"/><text class="val" x="487.7" y="189.0">0.55</text>
+<path class="bar g-beta" d="M626,179.0 h17.1 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-17.1 Z"/><text class="val" x="651.1" y="189.0">1.92</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman lossy (dll-2026-11-22): 0.612 / 1.015 / 2.195 ms (1080p / 1440p / 4K); 1080p accuracy 38.79 dB</title><rect class="hit" x="0" y="196" width="800" height="22"/>
+<text class="rowlbl" x="230" y="211.0" text-anchor="end">Cyboman lossy (dll-2026-11-22)</text>
+<line class="stem g-ours" x1="434.0" x2="411.0" y1="207.0" y2="207.0"/>
+<circle cx="411.0" cy="207.0" r="4.5" fill="none" class="pt g-ours"></circle>
+<text class="val" x="402.0" y="211.0" text-anchor="end">-0.32</text>
+<path class="bar g-ours" d="M460,201.0 h22.3 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-22.3 Z"/><text class="val" x="490.3" y="211.0">0.61</text>
+<path class="bar g-ours" d="M626,201.0 h19.9 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-19.9 Z"/><text class="val" x="653.9" y="211.0">2.20</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Lite auto: 0.370 / 0.586 / 1.254 ms (1080p / 1440p / 4K); 1080p accuracy 38.77 dB</title><rect class="hit" x="0" y="218" width="800" height="22"/>
+<text class="rowlbl" x="230" y="233.0" text-anchor="end">Cyboman beta Lite auto</text>
+<line class="stem g-beta" x1="434.0" x2="408.9" y1="229.0" y2="229.0"/>
+<circle cx="408.9" cy="229.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="399.9" y="233.0" text-anchor="end">-0.34</text>
+<path class="bar g-beta" d="M460,223.0 h12.3 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-12.3 Z"/><text class="val" x="480.3" y="233.0">0.37</text>
+<path class="bar g-beta" d="M626,223.0 h10.1 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-10.1 Z"/><text class="val" x="644.1" y="233.0">1.25</text>
+</g>
+<g class="row" tabindex="0"><title>Intel XeSS 2.0.2: 0.810 / 1.620 / 3.259 ms (1080p / 1440p / 4K); 1080p accuracy 38.76 dB</title><rect class="hit" x="0" y="240" width="800" height="22"/>
+<text class="rowlbl" x="230" y="255.0" text-anchor="end">Intel XeSS 2.0.2</text>
+<line class="stem g-other" x1="434.0" x2="408.8" y1="251.0" y2="251.0"/>
+<path d="M408.8,245.0 L414.3,255.0 L403.3,255.0 Z" class="pt g-other"></path>
+<text class="val" x="399.8" y="255.0" text-anchor="end">-0.35</text>
+<path class="bar g-other" d="M460,245.0 h30.5 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-30.5 Z"/><text class="val" x="498.5" y="255.0">0.81</text>
+<path class="bar g-other" d="M626,245.0 h31.0 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-31.0 Z"/><text class="val" x="665.0" y="255.0">3.26</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Full auto, skip 2: 0.381 / 0.670 / 1.403 ms (1080p / 1440p / 4K); 1080p accuracy 38.73 dB</title><rect class="hit" x="0" y="262" width="800" height="22"/>
+<text class="rowlbl" x="230" y="277.0" text-anchor="end">Cyboman beta Full auto, skip 2</text>
+<line class="stem g-beta" x1="434.0" x2="406.1" y1="273.0" y2="273.0"/>
+<circle cx="406.1" cy="273.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="397.1" y="277.0" text-anchor="end">-0.38</text>
+<path class="bar g-beta" d="M460,267.0 h12.7 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-12.7 Z"/><text class="val" x="480.7" y="277.0">0.38</text>
+<path class="bar g-beta" d="M626,267.0 h11.6 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-11.6 Z"/><text class="val" x="645.6" y="277.0">1.40</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Lite auto, skip 2: 0.293 / 0.492 / 1.071 ms (1080p / 1440p / 4K); 1080p accuracy 38.65 dB</title><rect class="hit" x="0" y="284" width="800" height="22"/>
+<text class="rowlbl" x="230" y="299.0" text-anchor="end">Cyboman beta Lite auto, skip 2</text>
+<line class="stem g-beta" x1="434.0" x2="400.7" y1="295.0" y2="295.0"/>
+<circle cx="400.7" cy="295.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="391.7" y="299.0" text-anchor="end">-0.46</text>
+<path class="bar g-beta" d="M460,289.0 h9.1 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-9.1 Z"/><text class="val" x="477.1" y="299.0">0.29</text>
+<path class="bar g-beta" d="M626,289.0 h8.2 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-8.2 Z"/><text class="val" x="642.2" y="299.0">1.07</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman Lite lossy (dll-2026-11-22): 0.412 / 0.723 / 1.570 ms (1080p / 1440p / 4K); 1080p accuracy 38.64 dB</title><rect class="hit" x="0" y="306" width="800" height="22"/>
+<text class="rowlbl" x="230" y="321.0" text-anchor="end">Cyboman Lite lossy (dll-2026-11-22)</text>
+<line class="stem g-ours" x1="434.0" x2="400.0" y1="317.0" y2="317.0"/>
+<circle cx="400.0" cy="317.0" r="4.5" fill="none" class="pt g-ours"></circle>
+<text class="val" x="391.0" y="321.0" text-anchor="end">-0.47</text>
+<path class="bar g-ours" d="M460,311.0 h14.0 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-14.0 Z"/><text class="val" x="482.0" y="321.0">0.41</text>
+<path class="bar g-ours" d="M626,311.0 h13.4 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-13.4 Z"/><text class="val" x="647.4" y="321.0">1.57</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Lite /3.5: 0.292 / 0.513 / 1.108 ms (1080p / 1440p / 4K); 1080p accuracy 38.54 dB</title><rect class="hit" x="0" y="328" width="800" height="22"/>
+<text class="rowlbl" x="230" y="343.0" text-anchor="end">Cyboman beta Lite /3.5</text>
+<line class="stem g-beta" x1="434.0" x2="392.7" y1="339.0" y2="339.0"/>
+<circle cx="392.7" cy="339.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="383.7" y="343.0" text-anchor="end">-0.56</text>
+<path class="bar g-beta" d="M460,333.0 h9.0 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-9.0 Z"/><text class="val" x="477.0" y="343.0">0.29</text>
+<path class="bar g-beta" d="M626,333.0 h8.6 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-8.6 Z"/><text class="val" x="642.6" y="343.0">1.11</text>
+</g>
+<g class="row" tabindex="0"><title>NVIDIA DLSS E (d4r): 1.255 / 1.768 / 3.880 ms (1080p / 1440p / 4K); 1080p accuracy 38.54 dB</title><rect class="hit" x="0" y="350" width="800" height="22"/>
+<text class="rowlbl" x="230" y="365.0" text-anchor="end">NVIDIA DLSS E (d4r)</text>
+<line class="stem g-other" x1="434.0" x2="392.3" y1="361.0" y2="361.0"/>
+<path d="M392.3,355.0 L397.8,365.0 L386.8,365.0 Z" class="pt g-other"></path>
+<text class="val" x="383.3" y="365.0" text-anchor="end">-0.57</text>
+<path class="bar g-other" d="M460,355.0 h48.8 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-48.8 Z"/><text class="val" x="516.8" y="365.0">1.25</text>
+<path class="bar g-other" d="M626,355.0 h37.5 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-37.5 Z"/><text class="val" x="671.5" y="365.0">3.88</text>
+</g>
+<g class="row" tabindex="0"><title>NVIDIA DLSS K (d4r): 1.073 / 1.921 / 3.879 ms (1080p / 1440p / 4K); 1080p accuracy 38.46 dB</title><rect class="hit" x="0" y="372" width="800" height="22"/>
+<text class="rowlbl" x="230" y="387.0" text-anchor="end">NVIDIA DLSS K (d4r)</text>
+<line class="stem g-other" x1="434.0" x2="386.6" y1="383.0" y2="383.0"/>
+<path d="M386.6,377.0 L392.1,387.0 L381.1,387.0 Z" class="pt g-other"></path>
+<text class="val" x="377.6" y="387.0" text-anchor="end">-0.65</text>
+<path class="bar g-other" d="M460,377.0 h41.3 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-41.3 Z"/><text class="val" x="509.3" y="387.0">1.07</text>
+<path class="bar g-other" d="M626,377.0 h37.5 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-37.5 Z"/><text class="val" x="671.5" y="387.0">3.88</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Full /4: 0.420 / 0.671 / 1.404 ms (1080p / 1440p / 4K); 1080p accuracy 38.43 dB</title><rect class="hit" x="0" y="394" width="800" height="22"/>
+<text class="rowlbl" x="230" y="409.0" text-anchor="end">Cyboman beta Full /4</text>
+<line class="stem g-beta" x1="434.0" x2="384.3" y1="405.0" y2="405.0"/>
+<circle cx="384.3" cy="405.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="375.3" y="409.0" text-anchor="end">-0.68</text>
+<path class="bar g-beta" d="M460,399.0 h14.3 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-14.3 Z"/><text class="val" x="482.3" y="409.0">0.42</text>
+<path class="bar g-beta" d="M626,399.0 h11.7 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-11.7 Z"/><text class="val" x="645.7" y="409.0">1.40</text>
+</g>
+<g class="row" tabindex="0"><title>HelixSR 3.3.0 E: 0.517 / 0.863 / 2.027 ms (1080p / 1440p / 4K); 1080p accuracy 38.38 dB</title><rect class="hit" x="0" y="416" width="800" height="22"/>
+<text class="rowlbl" x="230" y="431.0" text-anchor="end">HelixSR 3.3.0 E</text>
+<line class="stem g-other" x1="434.0" x2="380.5" y1="427.0" y2="427.0"/>
+<path d="M380.5,421.0 L386.0,431.0 L375.0,431.0 Z" class="pt g-other"></path>
+<text class="val" x="371.5" y="431.0" text-anchor="end">-0.73</text>
+<path class="bar g-other" d="M460,421.0 h18.4 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-18.4 Z"/><text class="val" x="486.4" y="431.0">0.52</text>
+<path class="bar g-other" d="M626,421.0 h18.1 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-18.1 Z"/><text class="val" x="652.1" y="431.0">2.03</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Lite /4: 0.260 / 0.449 / 1.024 ms (1080p / 1440p / 4K); 1080p accuracy 38.37 dB</title><rect class="hit" x="0" y="438" width="800" height="22"/>
+<text class="rowlbl" x="230" y="453.0" text-anchor="end">Cyboman beta Lite /4</text>
+<line class="stem g-beta" x1="434.0" x2="379.9" y1="449.0" y2="449.0"/>
+<circle cx="379.9" cy="449.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="370.9" y="453.0" text-anchor="end">-0.74</text>
+<path class="bar g-beta" d="M460,443.0 h7.7 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-7.7 Z"/><text class="val" x="475.7" y="453.0">0.26</text>
+<path class="bar g-beta" d="M626,443.0 h7.7 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-7.7 Z"/><text class="val" x="641.7" y="453.0">1.02</text>
+</g>
+<g class="row" tabindex="0"><title>HelixSR 3.3.0 K: 1.556 / 2.560 / 5.258 ms (1080p / 1440p / 4K); 1080p accuracy 38.33 dB</title><rect class="hit" x="0" y="460" width="800" height="22"/>
+<text class="rowlbl" x="230" y="475.0" text-anchor="end">HelixSR 3.3.0 K</text>
+<line class="stem g-other" x1="434.0" x2="376.9" y1="471.0" y2="471.0"/>
+<path d="M376.9,465.0 L382.4,475.0 L371.4,475.0 Z" class="pt g-other"></path>
+<text class="val" x="367.9" y="475.0" text-anchor="end">-0.78</text>
+<path class="bar g-other" d="M460,465.0 h61.3 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-61.3 Z"/><text class="val" x="529.3" y="475.0">1.56</text>
+<path class="bar g-other" d="M626,465.0 h51.9 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-51.9 Z"/><text class="val" x="685.9" y="475.0">5.26</text>
+</g>
+<g class="row" tabindex="0"><title>NVIDIA DLSS M (d4r): 2.905 / 5.072 / 11.501 ms (1080p / 1440p / 4K); 1080p accuracy 38.31 dB</title><rect class="hit" x="0" y="482" width="800" height="22"/>
+<text class="rowlbl" x="230" y="497.0" text-anchor="end">NVIDIA DLSS M (d4r)</text>
+<line class="stem g-other" x1="434.0" x2="375.8" y1="493.0" y2="493.0"/>
+<path d="M375.8,487.0 L381.3,497.0 L370.3,497.0 Z" class="pt g-other"></path>
+<text class="val" x="366.8" y="497.0" text-anchor="end">-0.80</text>
+<path class="bar g-other" d="M460,487.0 h117.0 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-117.0 Z"/><text class="val" x="585.0" y="497.0">2.91</text>
+<path class="bar g-other" d="M626,487.0 h117.0 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-117.0 Z"/><text class="val" x="751.0" y="497.0">11.50</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Lite /5: 0.222 / 0.385 / 0.907 ms (1080p / 1440p / 4K); 1080p accuracy 37.86 dB</title><rect class="hit" x="0" y="504" width="800" height="22"/>
+<text class="rowlbl" x="230" y="519.0" text-anchor="end">Cyboman beta Lite /5</text>
+<line class="stem g-beta" x1="434.0" x2="342.8" y1="515.0" y2="515.0"/>
+<circle cx="342.8" cy="515.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="333.8" y="519.0" text-anchor="end">-1.25</text>
+<path class="bar g-beta" d="M460,509.0 h6.2 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-6.2 Z"/><text class="val" x="474.2" y="519.0">0.22</text>
+<path class="bar g-beta" d="M626,509.0 h6.5 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-6.5 Z"/><text class="val" x="640.5" y="519.0">0.91</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Full /5, skip 2: 0.271 / 0.458 / 0.993 ms (1080p / 1440p / 4K); 1080p accuracy 37.85 dB</title><rect class="hit" x="0" y="526" width="800" height="22"/>
+<text class="rowlbl" x="230" y="541.0" text-anchor="end">Cyboman beta Full /5, skip 2</text>
+<line class="stem g-beta" x1="434.0" x2="341.9" y1="537.0" y2="537.0"/>
+<circle cx="341.9" cy="537.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="332.9" y="541.0" text-anchor="end">-1.26</text>
+<path class="bar g-beta" d="M460,531.0 h8.2 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-8.2 Z"/><text class="val" x="476.2" y="541.0">0.27</text>
+<path class="bar g-beta" d="M626,531.0 h7.4 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-7.4 Z"/><text class="val" x="641.4" y="541.0">0.99</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Full /5: 0.338 / 0.535 / 1.141 ms (1080p / 1440p / 4K); 1080p accuracy 37.84 dB</title><rect class="hit" x="0" y="548" width="800" height="22"/>
+<text class="rowlbl" x="230" y="563.0" text-anchor="end">Cyboman beta Full /5</text>
+<line class="stem g-beta" x1="434.0" x2="341.1" y1="559.0" y2="559.0"/>
+<circle cx="341.1" cy="559.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="332.1" y="563.0" text-anchor="end">-1.27</text>
+<path class="bar g-beta" d="M460,553.0 h11.0 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-11.0 Z"/><text class="val" x="479.0" y="563.0">0.34</text>
+<path class="bar g-beta" d="M626,553.0 h8.9 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-8.9 Z"/><text class="val" x="642.9" y="563.0">1.14</text>
+</g>
+<g class="row" tabindex="0"><title>Cyboman beta Lite /5, skip 2: 0.211 / 0.382 / 0.881 ms (1080p / 1440p / 4K); 1080p accuracy 37.75 dB</title><rect class="hit" x="0" y="570" width="800" height="22"/>
+<text class="rowlbl" x="230" y="585.0" text-anchor="end">Cyboman beta Lite /5, skip 2</text>
+<line class="stem g-beta" x1="434.0" x2="335.0" y1="581.0" y2="581.0"/>
+<circle cx="335.0" cy="581.0" r="5" class="pt g-beta"></circle>
+<text class="val" x="326.0" y="585.0" text-anchor="end">-1.35</text>
+<path class="bar g-beta" d="M460,575.0 h5.7 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-5.7 Z"/><text class="val" x="473.7" y="585.0">0.21</text>
+<path class="bar g-beta" d="M626,575.0 h6.2 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-6.2 Z"/><text class="val" x="640.2" y="585.0">0.88</text>
+</g>
+<g class="row" tabindex="0"><title>AMD FSR 3.1.5: 0.285 / 0.498 / 1.146 ms (1080p / 1440p / 4K); 1080p accuracy 36.59 dB</title><rect class="hit" x="0" y="592" width="800" height="22"/>
+<text class="rowlbl" x="230" y="607.0" text-anchor="end">AMD FSR 3.1.5</text>
+<line class="stem g-amd" x1="434.0" x2="249.6" y1="603.0" y2="603.0"/>
+<rect x="245.1" y="598.5" width="9" height="9" rx="1.5" class="pt g-amd"></rect>
+<text class="val halo" x="258.6" y="597.0">-2.52</text>
+<path class="bar g-amd" d="M460,597.0 h8.8 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-8.8 Z"/><text class="val" x="476.8" y="607.0">0.28</text>
+<path class="bar g-amd" d="M626,597.0 h9.0 a3,3 0 0 1 3,3 v6 a3,3 0 0 1 -3,3 h-9.0 Z"/><text class="val" x="643.0" y="607.0">1.15</text>
+</g>
+<line class="axis" x1="434.0" x2="434.0" y1="22" y2="618"/><line class="axis" x1="460" x2="460" y1="38" y2="618"/><line class="axis" x1="626" x2="626" y1="38" y2="618"/></svg><p class="cav">Measured on one machine: RX 7800 XT, Linux, Proton, Mesa RADV. Times: the timing kit, median of 3 rounds, moving scene. Accuracy: 14 captured game clips (Cyberpunk 2077, Elden Ring, Stellar Blade, Shadow of the Tomb Raider, Black Myth: Wukong benchmark), frames 54-59 after a reset, against a reference made from the 4K outputs of FSR 4.1.2, DLSS K and XeSS scaled down to 1080p; that reference leans toward its three members. NVIDIA DLSS runs through d4r on this AMD card, not on NVIDIA hardware; its times say nothing about RTX cards. Cyboman beta 4 is unreleased.</p></div>
+<div class="card"><h2>Upscale time per frame at 1080p output (ms)</h2><p class="sub">Lower is faster. Same order in every size: by 4K time.</p><div class="legend"><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="5" class="pt g-beta"><title>Cyboman beta 4 settings (unreleased)</title></circle></svg>Cyboman beta 4 settings (unreleased)</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="4.5" fill="none" class="pt g-ours"><title>Earlier Cyboman releases</title></circle></svg>Earlier Cyboman releases</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" class="pt g-amd"><title>AMD FSR</title></rect></svg>AMD FSR</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0.0,-6.0 L5.5,4.0 L-5.5,4.0 Z" class="pt g-other"><title>Other upscalers</title></path></svg>Other upscalers</span></div><svg viewBox="0 0 720 550" role="img" aria-label="Upscale time at 1080p">
+<text class="rowlbl" x="242" y="19" text-anchor="end">Cyboman beta Lite /5, skip 2</text>
+<path class="bar g-beta" d="M250,9 h25.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-25.7 Z"><title>Cyboman beta Lite /5, skip 2: 0.21 ms</title></path>
+<text class="val" x="285.7" y="19">0.21</text>
+<text class="rowlbl" x="242" y="39" text-anchor="end">Cyboman beta Lite /5</text>
+<path class="bar g-beta" d="M250,29 h27.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-27.3 Z"><title>Cyboman beta Lite /5: 0.22 ms</title></path>
+<text class="val" x="287.3" y="39">0.22</text>
+<text class="rowlbl" x="242" y="59" text-anchor="end">Cyboman beta Full /5, skip 2</text>
+<path class="bar g-beta" d="M250,49 h34.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-34.3 Z"><title>Cyboman beta Full /5, skip 2: 0.27 ms</title></path>
+<text class="val" x="294.3" y="59">0.27</text>
+<text class="rowlbl" x="242" y="79" text-anchor="end">Cyboman beta Lite /4</text>
+<path class="bar g-beta" d="M250,69 h32.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-32.6 Z"><title>Cyboman beta Lite /4: 0.26 ms</title></path>
+<text class="val" x="292.6" y="79">0.26</text>
+<text class="rowlbl" x="242" y="99" text-anchor="end">Cyboman beta Lite auto, skip 2</text>
+<path class="bar g-beta" d="M250,89 h37.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-37.3 Z"><title>Cyboman beta Lite auto, skip 2: 0.29 ms</title></path>
+<text class="val" x="297.3" y="99">0.29</text>
+<text class="rowlbl" x="242" y="119" text-anchor="end">Cyboman beta Lite /3.5</text>
+<path class="bar g-beta" d="M250,109 h37.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-37.2 Z"><title>Cyboman beta Lite /3.5: 0.29 ms</title></path>
+<text class="val" x="297.2" y="119">0.29</text>
+<text class="rowlbl" x="242" y="139" text-anchor="end">Cyboman beta Full /5</text>
+<path class="bar g-beta" d="M250,129 h43.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-43.7 Z"><title>Cyboman beta Full /5: 0.34 ms</title></path>
+<text class="val" x="303.7" y="139">0.34</text>
+<text class="rowlbl" x="242" y="159" text-anchor="end">AMD FSR 3.1.5</text>
+<path class="bar g-amd" d="M250,149 h36.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-36.2 Z"><title>AMD FSR 3.1.5: 0.28 ms</title></path>
+<text class="val" x="296.2" y="159">0.28</text>
+<text class="rowlbl" x="242" y="179" text-anchor="end">Cyboman beta Lite auto</text>
+<path class="bar g-beta" d="M250,169 h48.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-48.2 Z"><title>Cyboman beta Lite auto: 0.37 ms</title></path>
+<text class="val" x="308.2" y="179">0.37</text>
+<text class="rowlbl" x="242" y="199" text-anchor="end">Cyboman beta Full auto, skip 2</text>
+<path class="bar g-beta" d="M250,189 h49.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-49.7 Z"><title>Cyboman beta Full auto, skip 2: 0.38 ms</title></path>
+<text class="val" x="309.7" y="199">0.38</text>
+<text class="rowlbl" x="242" y="219" text-anchor="end">Cyboman beta Full /4</text>
+<path class="bar g-beta" d="M250,209 h55.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-55.3 Z"><title>Cyboman beta Full /4: 0.42 ms</title></path>
+<text class="val" x="315.3" y="219">0.42</text>
+<text class="rowlbl" x="242" y="239" text-anchor="end">Cyboman beta Lite Quality /2.5</text>
+<path class="bar g-beta" d="M250,229 h52.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-52.9 Z"><title>Cyboman beta Lite Quality /2.5: 0.40 ms</title></path>
+<text class="val" x="312.9" y="239">0.40</text>
+<text class="rowlbl" x="242" y="259" text-anchor="end">Cyboman Lite lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,249 h54.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-54.2 Z"><title>Cyboman Lite lossy (dll-2026-11-22): 0.41 ms</title></path>
+<text class="val" x="314.2" y="259">0.41</text>
+<text class="rowlbl" x="242" y="279" text-anchor="end">Cyboman Lite exact (AMD Lite picture)</text>
+<path class="bar g-ours" d="M250,269 h62.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-62.2 Z"><title>Cyboman Lite exact (AMD Lite picture): 0.47 ms</title></path>
+<text class="val" x="322.2" y="279">0.47</text>
+<text class="rowlbl" x="242" y="299" text-anchor="end">Cyboman beta Full auto</text>
+<path class="bar g-beta" d="M250,289 h73.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-73.4 Z"><title>Cyboman beta Full auto: 0.55 ms</title></path>
+<text class="val" x="333.4" y="299">0.55</text>
+<text class="rowlbl" x="242" y="319" text-anchor="end">AMD FSR 4.1.2 Lite</text>
+<path class="bar g-amd" d="M250,309 h73.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-73.9 Z"><title>AMD FSR 4.1.2 Lite: 0.55 ms</title></path>
+<text class="val" x="333.9" y="319">0.55</text>
+<text class="rowlbl" x="242" y="339" text-anchor="end">HelixSR 3.3.0 E</text>
+<path class="bar g-other" d="M250,329 h69.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-69.0 Z"><title>HelixSR 3.3.0 E: 0.52 ms</title></path>
+<text class="val" x="329.0" y="339">0.52</text>
+<text class="rowlbl" x="242" y="359" text-anchor="end">Cyboman lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,349 h82.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-82.4 Z"><title>Cyboman lossy (dll-2026-11-22): 0.61 ms</title></path>
+<text class="val" x="342.4" y="359">0.61</text>
+<text class="rowlbl" x="242" y="379" text-anchor="end">Cyboman beta Full Quality /2.5</text>
+<path class="bar g-beta" d="M250,369 h91.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-91.5 Z"><title>Cyboman beta Full Quality /2.5: 0.68 ms</title></path>
+<text class="val" x="351.5" y="379">0.68</text>
+<text class="rowlbl" x="242" y="399" text-anchor="end">Cyboman exact (AMD 4.1.2 picture)</text>
+<path class="bar g-ours" d="M250,389 h116.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-116.5 Z"><title>Cyboman exact (AMD 4.1.2 picture): 0.85 ms</title></path>
+<text class="val" x="376.5" y="399">0.85</text>
+<text class="rowlbl" x="242" y="419" text-anchor="end">Intel XeSS 2.0.2</text>
+<path class="bar g-other" d="M250,409 h110.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-110.4 Z"><title>Intel XeSS 2.0.2: 0.81 ms</title></path>
+<text class="val" x="370.4" y="419">0.81</text>
+<text class="rowlbl" x="242" y="439" text-anchor="end">NVIDIA DLSS K (d4r)</text>
+<path class="bar g-other" d="M250,429 h147.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-147.4 Z"><title>NVIDIA DLSS K (d4r): 1.07 ms</title></path>
+<text class="val" x="407.4" y="439">1.07</text>
+<text class="rowlbl" x="242" y="459" text-anchor="end">NVIDIA DLSS E (d4r)</text>
+<path class="bar g-other" d="M250,449 h173.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-173.1 Z"><title>NVIDIA DLSS E (d4r): 1.25 ms</title></path>
+<text class="val" x="433.1" y="459">1.25</text>
+<text class="rowlbl" x="242" y="479" text-anchor="end">AMD FSR 4.1.2</text>
+<path class="bar g-amd" d="M250,469 h139.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-139.0 Z"><title>AMD FSR 4.1.2: 1.01 ms</title></path>
+<text class="val" x="399.0" y="479">1.01</text>
+<text class="rowlbl" x="242" y="499" text-anchor="end">HelixSR 3.3.0 K</text>
+<path class="bar g-other" d="M250,489 h215.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-215.6 Z"><title>HelixSR 3.3.0 K: 1.56 ms</title></path>
+<text class="val" x="475.6" y="499">1.56</text>
+<text class="rowlbl" x="242" y="519" text-anchor="end">NVIDIA DLSS M (d4r)</text>
+<path class="bar g-other" d="M250,509 h406.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-406.0 Z"><title>NVIDIA DLSS M (d4r): 2.91 ms</title></path>
+<text class="val" x="666.0" y="519">2.91</text>
+<line class="axis" x1="250" x2="250" y1="4" y2="526"/></svg></div>
+<div class="card"><h2>Upscale time per frame at 1440p output (ms)</h2><p class="sub">Lower is faster. Same order in every size: by 4K time.</p><div class="legend"><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="5" class="pt g-beta"><title>Cyboman beta 4 settings (unreleased)</title></circle></svg>Cyboman beta 4 settings (unreleased)</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="4.5" fill="none" class="pt g-ours"><title>Earlier Cyboman releases</title></circle></svg>Earlier Cyboman releases</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" class="pt g-amd"><title>AMD FSR</title></rect></svg>AMD FSR</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0.0,-6.0 L5.5,4.0 L-5.5,4.0 Z" class="pt g-other"><title>Other upscalers</title></path></svg>Other upscalers</span></div><svg viewBox="0 0 720 550" role="img" aria-label="Upscale time at 1440p">
+<text class="rowlbl" x="242" y="19" text-anchor="end">Cyboman beta Lite /5, skip 2</text>
+<path class="bar g-beta" d="M250,9 h26.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-26.9 Z"><title>Cyboman beta Lite /5, skip 2: 0.38 ms</title></path>
+<text class="val" x="286.9" y="19">0.38</text>
+<text class="rowlbl" x="242" y="39" text-anchor="end">Cyboman beta Lite /5</text>
+<path class="bar g-beta" d="M250,29 h27.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-27.1 Z"><title>Cyboman beta Lite /5: 0.38 ms</title></path>
+<text class="val" x="287.1" y="39">0.38</text>
+<text class="rowlbl" x="242" y="59" text-anchor="end">Cyboman beta Full /5, skip 2</text>
+<path class="bar g-beta" d="M250,49 h33.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-33.0 Z"><title>Cyboman beta Full /5, skip 2: 0.46 ms</title></path>
+<text class="val" x="293.0" y="59">0.46</text>
+<text class="rowlbl" x="242" y="79" text-anchor="end">Cyboman beta Lite /4</text>
+<path class="bar g-beta" d="M250,69 h32.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-32.3 Z"><title>Cyboman beta Lite /4: 0.45 ms</title></path>
+<text class="val" x="292.3" y="79">0.45</text>
+<text class="rowlbl" x="242" y="99" text-anchor="end">Cyboman beta Lite auto, skip 2</text>
+<path class="bar g-beta" d="M250,89 h35.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-35.7 Z"><title>Cyboman beta Lite auto, skip 2: 0.49 ms</title></path>
+<text class="val" x="295.7" y="99">0.49</text>
+<text class="rowlbl" x="242" y="119" text-anchor="end">Cyboman beta Lite /3.5</text>
+<path class="bar g-beta" d="M250,109 h37.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-37.5 Z"><title>Cyboman beta Lite /3.5: 0.51 ms</title></path>
+<text class="val" x="297.5" y="119">0.51</text>
+<text class="rowlbl" x="242" y="139" text-anchor="end">Cyboman beta Full /5</text>
+<path class="bar g-beta" d="M250,129 h39.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-39.3 Z"><title>Cyboman beta Full /5: 0.54 ms</title></path>
+<text class="val" x="299.3" y="139">0.54</text>
+<text class="rowlbl" x="242" y="159" text-anchor="end">AMD FSR 3.1.5</text>
+<path class="bar g-amd" d="M250,149 h36.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-36.2 Z"><title>AMD FSR 3.1.5: 0.50 ms</title></path>
+<text class="val" x="296.2" y="159">0.50</text>
+<text class="rowlbl" x="242" y="179" text-anchor="end">Cyboman beta Lite auto</text>
+<path class="bar g-beta" d="M250,169 h43.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-43.3 Z"><title>Cyboman beta Lite auto: 0.59 ms</title></path>
+<text class="val" x="303.3" y="179">0.59</text>
+<text class="rowlbl" x="242" y="199" text-anchor="end">Cyboman beta Full auto, skip 2</text>
+<path class="bar g-beta" d="M250,189 h50.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-50.2 Z"><title>Cyboman beta Full auto, skip 2: 0.67 ms</title></path>
+<text class="val" x="310.2" y="199">0.67</text>
+<text class="rowlbl" x="242" y="219" text-anchor="end">Cyboman beta Full /4</text>
+<path class="bar g-beta" d="M250,209 h50.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-50.2 Z"><title>Cyboman beta Full /4: 0.67 ms</title></path>
+<text class="val" x="310.2" y="219">0.67</text>
+<text class="rowlbl" x="242" y="239" text-anchor="end">Cyboman beta Lite Quality /2.5</text>
+<path class="bar g-beta" d="M250,229 h52.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-52.1 Z"><title>Cyboman beta Lite Quality /2.5: 0.69 ms</title></path>
+<text class="val" x="312.1" y="239">0.69</text>
+<text class="rowlbl" x="242" y="259" text-anchor="end">Cyboman Lite lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,249 h54.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-54.4 Z"><title>Cyboman Lite lossy (dll-2026-11-22): 0.72 ms</title></path>
+<text class="val" x="314.4" y="259">0.72</text>
+<text class="rowlbl" x="242" y="279" text-anchor="end">Cyboman Lite exact (AMD Lite picture)</text>
+<path class="bar g-ours" d="M250,269 h61.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-61.6 Z"><title>Cyboman Lite exact (AMD Lite picture): 0.81 ms</title></path>
+<text class="val" x="321.6" y="279">0.81</text>
+<text class="rowlbl" x="242" y="299" text-anchor="end">Cyboman beta Full auto</text>
+<path class="bar g-beta" d="M250,289 h71.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-71.7 Z"><title>Cyboman beta Full auto: 0.94 ms</title></path>
+<text class="val" x="331.7" y="299">0.94</text>
+<text class="rowlbl" x="242" y="319" text-anchor="end">AMD FSR 4.1.2 Lite</text>
+<path class="bar g-amd" d="M250,309 h75.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-75.7 Z"><title>AMD FSR 4.1.2 Lite: 0.99 ms</title></path>
+<text class="val" x="335.7" y="319">0.99</text>
+<text class="rowlbl" x="242" y="339" text-anchor="end">HelixSR 3.3.0 E</text>
+<path class="bar g-other" d="M250,329 h65.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-65.8 Z"><title>HelixSR 3.3.0 E: 0.86 ms</title></path>
+<text class="val" x="325.8" y="339">0.86</text>
+<text class="rowlbl" x="242" y="359" text-anchor="end">Cyboman lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,349 h78.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-78.1 Z"><title>Cyboman lossy (dll-2026-11-22): 1.02 ms</title></path>
+<text class="val" x="338.1" y="359">1.02</text>
+<text class="rowlbl" x="242" y="379" text-anchor="end">Cyboman beta Full Quality /2.5</text>
+<path class="bar g-beta" d="M250,369 h87.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-87.3 Z"><title>Cyboman beta Full Quality /2.5: 1.13 ms</title></path>
+<text class="val" x="347.3" y="379">1.13</text>
+<text class="rowlbl" x="242" y="399" text-anchor="end">Cyboman exact (AMD 4.1.2 picture)</text>
+<path class="bar g-ours" d="M250,389 h109.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-109.8 Z"><title>Cyboman exact (AMD 4.1.2 picture): 1.41 ms</title></path>
+<text class="val" x="369.8" y="399">1.41</text>
+<text class="rowlbl" x="242" y="419" text-anchor="end">Intel XeSS 2.0.2</text>
+<path class="bar g-other" d="M250,409 h126.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-126.9 Z"><title>Intel XeSS 2.0.2: 1.62 ms</title></path>
+<text class="val" x="386.9" y="419">1.62</text>
+<text class="rowlbl" x="242" y="439" text-anchor="end">NVIDIA DLSS K (d4r)</text>
+<path class="bar g-other" d="M250,429 h151.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-151.3 Z"><title>NVIDIA DLSS K (d4r): 1.92 ms</title></path>
+<text class="val" x="411.3" y="439">1.92</text>
+<text class="rowlbl" x="242" y="459" text-anchor="end">NVIDIA DLSS E (d4r)</text>
+<path class="bar g-other" d="M250,449 h138.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-138.9 Z"><title>NVIDIA DLSS E (d4r): 1.77 ms</title></path>
+<text class="val" x="398.9" y="459">1.77</text>
+<text class="rowlbl" x="242" y="479" text-anchor="end">AMD FSR 4.1.2</text>
+<path class="bar g-amd" d="M250,469 h169.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-169.6 Z"><title>AMD FSR 4.1.2: 2.15 ms</title></path>
+<text class="val" x="429.6" y="479">2.15</text>
+<text class="rowlbl" x="242" y="499" text-anchor="end">HelixSR 3.3.0 K</text>
+<path class="bar g-other" d="M250,489 h202.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-202.9 Z"><title>HelixSR 3.3.0 K: 2.56 ms</title></path>
+<text class="val" x="462.9" y="499">2.56</text>
+<text class="rowlbl" x="242" y="519" text-anchor="end">NVIDIA DLSS M (d4r)</text>
+<path class="bar g-other" d="M250,509 h406.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-406.0 Z"><title>NVIDIA DLSS M (d4r): 5.07 ms</title></path>
+<text class="val" x="666.0" y="519">5.07</text>
+<line class="axis" x1="250" x2="250" y1="4" y2="526"/></svg></div>
+<div class="card"><h2>Upscale time per frame at 4K output (ms)</h2><p class="sub">Lower is faster. Same order in every size: by 4K time.</p><div class="legend"><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="5" class="pt g-beta"><title>Cyboman beta 4 settings (unreleased)</title></circle></svg>Cyboman beta 4 settings (unreleased)</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="4.5" fill="none" class="pt g-ours"><title>Earlier Cyboman releases</title></circle></svg>Earlier Cyboman releases</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" class="pt g-amd"><title>AMD FSR</title></rect></svg>AMD FSR</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0.0,-6.0 L5.5,4.0 L-5.5,4.0 Z" class="pt g-other"><title>Other upscalers</title></path></svg>Other upscalers</span></div><svg viewBox="0 0 720 550" role="img" aria-label="Upscale time at 4K">
+<text class="rowlbl" x="242" y="19" text-anchor="end">Cyboman beta Lite /5, skip 2</text>
+<path class="bar g-beta" d="M250,9 h27.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-27.4 Z"><title>Cyboman beta Lite /5, skip 2: 0.88 ms</title></path>
+<text class="val" x="287.4" y="19">0.88</text>
+<text class="rowlbl" x="242" y="39" text-anchor="end">Cyboman beta Lite /5</text>
+<path class="bar g-beta" d="M250,29 h28.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-28.3 Z"><title>Cyboman beta Lite /5: 0.91 ms</title></path>
+<text class="val" x="288.3" y="39">0.91</text>
+<text class="rowlbl" x="242" y="59" text-anchor="end">Cyboman beta Full /5, skip 2</text>
+<path class="bar g-beta" d="M250,49 h31.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-31.4 Z"><title>Cyboman beta Full /5, skip 2: 0.99 ms</title></path>
+<text class="val" x="291.4" y="59">0.99</text>
+<text class="rowlbl" x="242" y="79" text-anchor="end">Cyboman beta Lite /4</text>
+<path class="bar g-beta" d="M250,69 h32.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-32.5 Z"><title>Cyboman beta Lite /4: 1.02 ms</title></path>
+<text class="val" x="292.5" y="79">1.02</text>
+<text class="rowlbl" x="242" y="99" text-anchor="end">Cyboman beta Lite auto, skip 2</text>
+<path class="bar g-beta" d="M250,89 h34.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-34.2 Z"><title>Cyboman beta Lite auto, skip 2: 1.07 ms</title></path>
+<text class="val" x="294.2" y="99">1.07</text>
+<text class="rowlbl" x="242" y="119" text-anchor="end">Cyboman beta Lite /3.5</text>
+<path class="bar g-beta" d="M250,109 h35.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-35.5 Z"><title>Cyboman beta Lite /3.5: 1.11 ms</title></path>
+<text class="val" x="295.5" y="119">1.11</text>
+<text class="rowlbl" x="242" y="139" text-anchor="end">Cyboman beta Full /5</text>
+<path class="bar g-beta" d="M250,129 h36.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-36.7 Z"><title>Cyboman beta Full /5: 1.14 ms</title></path>
+<text class="val" x="296.7" y="139">1.14</text>
+<text class="rowlbl" x="242" y="159" text-anchor="end">AMD FSR 3.1.5</text>
+<path class="bar g-amd" d="M250,149 h36.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-36.9 Z"><title>AMD FSR 3.1.5: 1.15 ms</title></path>
+<text class="val" x="296.9" y="159">1.15</text>
+<text class="rowlbl" x="242" y="179" text-anchor="end">Cyboman beta Lite auto</text>
+<path class="bar g-beta" d="M250,169 h40.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-40.7 Z"><title>Cyboman beta Lite auto: 1.25 ms</title></path>
+<text class="val" x="300.7" y="179">1.25</text>
+<text class="rowlbl" x="242" y="199" text-anchor="end">Cyboman beta Full auto, skip 2</text>
+<path class="bar g-beta" d="M250,189 h46.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-46.0 Z"><title>Cyboman beta Full auto, skip 2: 1.40 ms</title></path>
+<text class="val" x="306.0" y="199">1.40</text>
+<text class="rowlbl" x="242" y="219" text-anchor="end">Cyboman beta Full /4</text>
+<path class="bar g-beta" d="M250,209 h46.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-46.1 Z"><title>Cyboman beta Full /4: 1.40 ms</title></path>
+<text class="val" x="306.1" y="219">1.40</text>
+<text class="rowlbl" x="242" y="239" text-anchor="end">Cyboman beta Lite Quality /2.5</text>
+<path class="bar g-beta" d="M250,229 h50.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-50.5 Z"><title>Cyboman beta Lite Quality /2.5: 1.53 ms</title></path>
+<text class="val" x="310.5" y="239">1.53</text>
+<text class="rowlbl" x="242" y="259" text-anchor="end">Cyboman Lite lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,249 h52.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-52.0 Z"><title>Cyboman Lite lossy (dll-2026-11-22): 1.57 ms</title></path>
+<text class="val" x="312.0" y="259">1.57</text>
+<text class="rowlbl" x="242" y="279" text-anchor="end">Cyboman Lite exact (AMD Lite picture)</text>
+<path class="bar g-ours" d="M250,269 h60.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-60.7 Z"><title>Cyboman Lite exact (AMD Lite picture): 1.81 ms</title></path>
+<text class="val" x="320.7" y="279">1.81</text>
+<text class="rowlbl" x="242" y="299" text-anchor="end">Cyboman beta Full auto</text>
+<path class="bar g-beta" d="M250,289 h64.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-64.5 Z"><title>Cyboman beta Full auto: 1.92 ms</title></path>
+<text class="val" x="324.5" y="299">1.92</text>
+<text class="rowlbl" x="242" y="319" text-anchor="end">AMD FSR 4.1.2 Lite</text>
+<path class="bar g-amd" d="M250,309 h67.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-67.0 Z"><title>AMD FSR 4.1.2 Lite: 1.99 ms</title></path>
+<text class="val" x="327.0" y="319">1.99</text>
+<text class="rowlbl" x="242" y="339" text-anchor="end">HelixSR 3.3.0 E</text>
+<path class="bar g-other" d="M250,329 h68.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-68.2 Z"><title>HelixSR 3.3.0 E: 2.03 ms</title></path>
+<text class="val" x="328.2" y="339">2.03</text>
+<text class="rowlbl" x="242" y="359" text-anchor="end">Cyboman lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,349 h74.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-74.3 Z"><title>Cyboman lossy (dll-2026-11-22): 2.20 ms</title></path>
+<text class="val" x="334.3" y="359">2.20</text>
+<text class="rowlbl" x="242" y="379" text-anchor="end">Cyboman beta Full Quality /2.5</text>
+<path class="bar g-beta" d="M250,369 h83.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-83.4 Z"><title>Cyboman beta Full Quality /2.5: 2.45 ms</title></path>
+<text class="val" x="343.4" y="379">2.45</text>
+<text class="rowlbl" x="242" y="399" text-anchor="end">Cyboman exact (AMD 4.1.2 picture)</text>
+<path class="bar g-ours" d="M250,389 h107.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-107.0 Z"><title>Cyboman exact (AMD 4.1.2 picture): 3.11 ms</title></path>
+<text class="val" x="367.0" y="399">3.11</text>
+<text class="rowlbl" x="242" y="419" text-anchor="end">Intel XeSS 2.0.2</text>
+<path class="bar g-other" d="M250,409 h112.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-112.2 Z"><title>Intel XeSS 2.0.2: 3.26 ms</title></path>
+<text class="val" x="372.2" y="419">3.26</text>
+<text class="rowlbl" x="242" y="439" text-anchor="end">NVIDIA DLSS K (d4r)</text>
+<path class="bar g-other" d="M250,429 h134.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-134.3 Z"><title>NVIDIA DLSS K (d4r): 3.88 ms</title></path>
+<text class="val" x="394.3" y="439">3.88</text>
+<text class="rowlbl" x="242" y="459" text-anchor="end">NVIDIA DLSS E (d4r)</text>
+<path class="bar g-other" d="M250,449 h134.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-134.3 Z"><title>NVIDIA DLSS E (d4r): 3.88 ms</title></path>
+<text class="val" x="394.3" y="459">3.88</text>
+<text class="rowlbl" x="242" y="479" text-anchor="end">AMD FSR 4.1.2</text>
+<path class="bar g-amd" d="M250,469 h169.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-169.8 Z"><title>AMD FSR 4.1.2: 4.88 ms</title></path>
+<text class="val" x="429.8" y="479">4.88</text>
+<text class="rowlbl" x="242" y="499" text-anchor="end">HelixSR 3.3.0 K</text>
+<path class="bar g-other" d="M250,489 h183.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-183.4 Z"><title>HelixSR 3.3.0 K: 5.26 ms</title></path>
+<text class="val" x="443.4" y="499">5.26</text>
+<text class="rowlbl" x="242" y="519" text-anchor="end">NVIDIA DLSS M (d4r)</text>
+<path class="bar g-other" d="M250,509 h406.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-406.0 Z"><title>NVIDIA DLSS M (d4r): 11.50 ms</title></path>
+<text class="val" x="666.0" y="519">11.50</text>
+<line class="axis" x1="250" x2="250" y1="4" y2="526"/></svg></div>
+<div class="card"><h2>Specks (fireflies) per frame at 4K</h2><p class="sub">Isolated bright or dark pixels (fireflies) per 4K frame, mean over 14 clips. Lower is steadier. Count, not compared with a reference.</p><div class="legend"><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="5" class="pt g-beta"><title>Cyboman beta 4 settings (unreleased)</title></circle></svg>Cyboman beta 4 settings (unreleased)</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="4.5" fill="none" class="pt g-ours"><title>Earlier Cyboman releases</title></circle></svg>Earlier Cyboman releases</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" class="pt g-amd"><title>AMD FSR</title></rect></svg>AMD FSR</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0.0,-6.0 L5.5,4.0 L-5.5,4.0 Z" class="pt g-other"><title>Other upscalers</title></path></svg>Other upscalers</span></div><svg viewBox="0 0 720 550" role="img" aria-label="Specks per 4K frame">
+<text class="rowlbl" x="242" y="19" text-anchor="end">Cyboman beta Lite /5</text>
+<path class="bar g-beta" d="M250,9 h8.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-8.4 Z"><title>Cyboman beta Lite /5: 21 specks</title></path>
+<text class="val" x="268.4" y="19">21</text>
+<text class="rowlbl" x="242" y="39" text-anchor="end">Cyboman beta Full /5</text>
+<path class="bar g-beta" d="M250,29 h10.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-10.7 Z"><title>Cyboman beta Full /5: 25 specks</title></path>
+<text class="val" x="270.7" y="39">25</text>
+<text class="rowlbl" x="242" y="59" text-anchor="end">Cyboman beta Full /5, skip 2</text>
+<path class="bar g-beta" d="M250,49 h15.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-15.1 Z"><title>Cyboman beta Full /5, skip 2: 33 specks</title></path>
+<text class="val" x="275.1" y="59">33</text>
+<text class="rowlbl" x="242" y="79" text-anchor="end">Cyboman beta Lite /5, skip 2</text>
+<path class="bar g-beta" d="M250,69 h15.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-15.4 Z"><title>Cyboman beta Lite /5, skip 2: 34 specks</title></path>
+<text class="val" x="275.4" y="79">34</text>
+<text class="rowlbl" x="242" y="99" text-anchor="end">Cyboman beta Lite /4</text>
+<path class="bar g-beta" d="M250,89 h29.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-29.2 Z"><title>Cyboman beta Lite /4: 58 specks</title></path>
+<text class="val" x="289.2" y="99">58</text>
+<text class="rowlbl" x="242" y="119" text-anchor="end">Cyboman beta Full /4</text>
+<path class="bar g-beta" d="M250,109 h33.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-33.0 Z"><title>Cyboman beta Full /4: 64 specks</title></path>
+<text class="val" x="293.0" y="119">64</text>
+<text class="rowlbl" x="242" y="139" text-anchor="end">Cyboman beta Lite /3.5</text>
+<path class="bar g-beta" d="M250,129 h54.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-54.5 Z"><title>Cyboman beta Lite /3.5: 102 specks</title></path>
+<text class="val" x="314.5" y="139">102</text>
+<text class="rowlbl" x="242" y="159" text-anchor="end">HelixSR 3.3.0 E</text>
+<path class="bar g-other" d="M250,149 h55.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-55.1 Z"><title>HelixSR 3.3.0 E: 103 specks</title></path>
+<text class="val" x="315.1" y="159">103</text>
+<text class="rowlbl" x="242" y="179" text-anchor="end">Cyboman beta Lite auto</text>
+<path class="bar g-beta" d="M250,169 h57.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-57.5 Z"><title>Cyboman beta Lite auto: 107 specks</title></path>
+<text class="val" x="317.5" y="179">107</text>
+<text class="rowlbl" x="242" y="199" text-anchor="end">Cyboman beta Lite auto, skip 2</text>
+<path class="bar g-beta" d="M250,189 h69.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-69.0 Z"><title>Cyboman beta Lite auto, skip 2: 127 specks</title></path>
+<text class="val" x="329.0" y="199">127</text>
+<text class="rowlbl" x="242" y="219" text-anchor="end">AMD FSR 3.1.5</text>
+<path class="bar g-amd" d="M250,209 h71.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-71.0 Z"><title>AMD FSR 3.1.5: 130 specks</title></path>
+<text class="val" x="331.0" y="219">130</text>
+<text class="rowlbl" x="242" y="239" text-anchor="end">Cyboman beta Full auto</text>
+<path class="bar g-beta" d="M250,229 h71.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-71.4 Z"><title>Cyboman beta Full auto: 131 specks</title></path>
+<text class="val" x="331.4" y="239">131</text>
+<text class="rowlbl" x="242" y="259" text-anchor="end">Cyboman beta Full auto, skip 2</text>
+<path class="bar g-beta" d="M250,249 h80.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-80.2 Z"><title>Cyboman beta Full auto, skip 2: 146 specks</title></path>
+<text class="val" x="340.2" y="259">146</text>
+<text class="rowlbl" x="242" y="279" text-anchor="end">Cyboman beta Lite Quality /2.5</text>
+<path class="bar g-beta" d="M250,269 h86.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-86.5 Z"><title>Cyboman beta Lite Quality /2.5: 157 specks</title></path>
+<text class="val" x="346.5" y="279">157</text>
+<text class="rowlbl" x="242" y="299" text-anchor="end">Cyboman Lite lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,289 h99.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-99.0 Z"><title>Cyboman Lite lossy (dll-2026-11-22): 179 specks</title></path>
+<text class="val" x="359.0" y="299">179</text>
+<text class="rowlbl" x="242" y="319" text-anchor="end">Cyboman beta Full Quality /2.5</text>
+<path class="bar g-beta" d="M250,309 h109.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-109.9 Z"><title>Cyboman beta Full Quality /2.5: 198 specks</title></path>
+<text class="val" x="369.9" y="319">198</text>
+<text class="rowlbl" x="242" y="339" text-anchor="end">Cyboman lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,329 h118.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-118.2 Z"><title>Cyboman lossy (dll-2026-11-22): 212 specks</title></path>
+<text class="val" x="378.2" y="339">212</text>
+<text class="rowlbl" x="242" y="359" text-anchor="end">Cyboman Lite exact (AMD Lite picture)</text>
+<path class="bar g-ours" d="M250,349 h144.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-144.2 Z"><title>Cyboman Lite exact (AMD Lite picture): 257 specks</title></path>
+<text class="val" x="404.2" y="359">257</text>
+<text class="rowlbl" x="242" y="379" text-anchor="end">AMD FSR 4.1.2 Lite</text>
+<path class="bar g-amd" d="M250,369 h144.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-144.2 Z"><title>AMD FSR 4.1.2 Lite: 257 specks</title></path>
+<text class="val" x="404.2" y="379">257</text>
+<text class="rowlbl" x="242" y="399" text-anchor="end">HelixSR 3.3.0 K</text>
+<path class="bar g-other" d="M250,389 h162.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-162.8 Z"><title>HelixSR 3.3.0 K: 290 specks</title></path>
+<text class="val" x="422.8" y="399">290</text>
+<text class="rowlbl" x="242" y="419" text-anchor="end">NVIDIA DLSS E (d4r)</text>
+<path class="bar g-other" d="M250,409 h170.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-170.3 Z"><title>NVIDIA DLSS E (d4r): 303 specks</title></path>
+<text class="val" x="430.3" y="419">303</text>
+<text class="rowlbl" x="242" y="439" text-anchor="end">AMD FSR 4.1.2</text>
+<path class="bar g-amd" d="M250,429 h190.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-190.5 Z"><title>AMD FSR 4.1.2: 338 specks</title></path>
+<text class="val" x="450.5" y="439">338</text>
+<text class="rowlbl" x="242" y="459" text-anchor="end">Cyboman exact (AMD 4.1.2 picture)</text>
+<path class="bar g-ours" d="M250,449 h190.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-190.5 Z"><title>Cyboman exact (AMD 4.1.2 picture): 338 specks</title></path>
+<text class="val" x="450.5" y="459">338</text>
+<text class="rowlbl" x="242" y="479" text-anchor="end">NVIDIA DLSS M (d4r)</text>
+<path class="bar g-other" d="M250,469 h373.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-373.2 Z"><title>NVIDIA DLSS M (d4r): 655 specks</title></path>
+<text class="val" x="633.2" y="479">655</text>
+<text class="rowlbl" x="242" y="499" text-anchor="end">NVIDIA DLSS K (d4r)</text>
+<path class="bar g-other" d="M250,489 h400.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-400.1 Z"><title>NVIDIA DLSS K (d4r): 702 specks</title></path>
+<text class="val" x="660.1" y="499">702</text>
+<text class="rowlbl" x="242" y="519" text-anchor="end">Intel XeSS 2.0.2</text>
+<path class="bar g-other" d="M250,509 h406.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-406.0 Z"><title>Intel XeSS 2.0.2: 712 specks</title></path>
+<text class="val" x="666.0" y="519">712</text>
+<line class="axis" x1="250" x2="250" y1="4" y2="526"/></svg></div>
+<div class="card"><h2>Dark specks vs the reference at 1080p</h2><p class="sub">Pixels much darker than the reference, per frame, mean over 14 clips. Lower is better.</p><div class="legend"><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="5" class="pt g-beta"><title>Cyboman beta 4 settings (unreleased)</title></circle></svg>Cyboman beta 4 settings (unreleased)</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="4.5" fill="none" class="pt g-ours"><title>Earlier Cyboman releases</title></circle></svg>Earlier Cyboman releases</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" class="pt g-amd"><title>AMD FSR</title></rect></svg>AMD FSR</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0.0,-6.0 L5.5,4.0 L-5.5,4.0 Z" class="pt g-other"><title>Other upscalers</title></path></svg>Other upscalers</span></div><svg viewBox="0 0 720 550" role="img" aria-label="Dark specks vs reference">
+<text class="rowlbl" x="242" y="19" text-anchor="end">HelixSR 3.3.0 E</text>
+<path class="bar g-other" d="M250,9 h62.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-62.1 Z"><title>HelixSR 3.3.0 E: 32 px</title></path>
+<text class="val" x="322.1" y="19">32</text>
+<text class="rowlbl" x="242" y="39" text-anchor="end">HelixSR 3.3.0 K</text>
+<path class="bar g-other" d="M250,29 h65.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-65.3 Z"><title>HelixSR 3.3.0 K: 34 px</title></path>
+<text class="val" x="325.3" y="39">34</text>
+<text class="rowlbl" x="242" y="59" text-anchor="end">Cyboman beta Lite /5</text>
+<path class="bar g-beta" d="M250,49 h74.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-74.8 Z"><title>Cyboman beta Lite /5: 39 px</title></path>
+<text class="val" x="334.8" y="59">39</text>
+<text class="rowlbl" x="242" y="79" text-anchor="end">NVIDIA DLSS E (d4r)</text>
+<path class="bar g-other" d="M250,69 h94.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-94.8 Z"><title>NVIDIA DLSS E (d4r): 49 px</title></path>
+<text class="val" x="354.8" y="79">49</text>
+<text class="rowlbl" x="242" y="99" text-anchor="end">NVIDIA DLSS K (d4r)</text>
+<path class="bar g-other" d="M250,89 h102.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-102.0 Z"><title>NVIDIA DLSS K (d4r): 52 px</title></path>
+<text class="val" x="362.0" y="99">52</text>
+<text class="rowlbl" x="242" y="119" text-anchor="end">Cyboman beta Lite /5, skip 2</text>
+<path class="bar g-beta" d="M250,109 h112.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-112.2 Z"><title>Cyboman beta Lite /5, skip 2: 57 px</title></path>
+<text class="val" x="372.2" y="119">57</text>
+<text class="rowlbl" x="242" y="139" text-anchor="end">Cyboman beta Full /5</text>
+<path class="bar g-beta" d="M250,129 h112.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-112.4 Z"><title>Cyboman beta Full /5: 57 px</title></path>
+<text class="val" x="372.4" y="139">57</text>
+<text class="rowlbl" x="242" y="159" text-anchor="end">Intel XeSS 2.0.2</text>
+<path class="bar g-other" d="M250,149 h120.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-120.9 Z"><title>Intel XeSS 2.0.2: 61 px</title></path>
+<text class="val" x="380.9" y="159">61</text>
+<text class="rowlbl" x="242" y="179" text-anchor="end">Cyboman beta Lite /4</text>
+<path class="bar g-beta" d="M250,169 h122.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-122.5 Z"><title>Cyboman beta Lite /4: 62 px</title></path>
+<text class="val" x="382.5" y="179">62</text>
+<text class="rowlbl" x="242" y="199" text-anchor="end">Cyboman beta Full /5, skip 2</text>
+<path class="bar g-beta" d="M250,189 h127.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-127.5 Z"><title>Cyboman beta Full /5, skip 2: 65 px</title></path>
+<text class="val" x="387.5" y="199">65</text>
+<text class="rowlbl" x="242" y="219" text-anchor="end">Cyboman beta Full /4</text>
+<path class="bar g-beta" d="M250,209 h152.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-152.1 Z"><title>Cyboman beta Full /4: 77 px</title></path>
+<text class="val" x="412.1" y="219">77</text>
+<text class="rowlbl" x="242" y="239" text-anchor="end">Cyboman beta Lite /3.5</text>
+<path class="bar g-beta" d="M250,229 h166.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-166.5 Z"><title>Cyboman beta Lite /3.5: 84 px</title></path>
+<text class="val" x="426.5" y="239">84</text>
+<text class="rowlbl" x="242" y="259" text-anchor="end">Cyboman beta Lite auto</text>
+<path class="bar g-beta" d="M250,249 h205.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-205.2 Z"><title>Cyboman beta Lite auto: 103 px</title></path>
+<text class="val" x="465.2" y="259">103</text>
+<text class="rowlbl" x="242" y="279" text-anchor="end">Cyboman lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,269 h215.4 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-215.4 Z"><title>Cyboman lossy (dll-2026-11-22): 108 px</title></path>
+<text class="val" x="475.4" y="279">108</text>
+<text class="rowlbl" x="242" y="299" text-anchor="end">Cyboman beta Full auto</text>
+<path class="bar g-beta" d="M250,289 h215.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-215.9 Z"><title>Cyboman beta Full auto: 108 px</title></path>
+<text class="val" x="475.9" y="299">108</text>
+<text class="rowlbl" x="242" y="319" text-anchor="end">Cyboman beta Full auto, skip 2</text>
+<path class="bar g-beta" d="M250,309 h225.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-225.8 Z"><title>Cyboman beta Full auto, skip 2: 113 px</title></path>
+<text class="val" x="485.8" y="319">113</text>
+<text class="rowlbl" x="242" y="339" text-anchor="end">Cyboman Lite lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,329 h226.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-226.0 Z"><title>Cyboman Lite lossy (dll-2026-11-22): 113 px</title></path>
+<text class="val" x="486.0" y="339">113</text>
+<text class="rowlbl" x="242" y="359" text-anchor="end">Cyboman beta Lite Quality /2.5</text>
+<path class="bar g-beta" d="M250,349 h229.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-229.7 Z"><title>Cyboman beta Lite Quality /2.5: 115 px</title></path>
+<text class="val" x="489.7" y="359">115</text>
+<text class="rowlbl" x="242" y="379" text-anchor="end">Cyboman beta Lite auto, skip 2</text>
+<path class="bar g-beta" d="M250,369 h230.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-230.5 Z"><title>Cyboman beta Lite auto, skip 2: 115 px</title></path>
+<text class="val" x="490.5" y="379">115</text>
+<text class="rowlbl" x="242" y="399" text-anchor="end">Cyboman Lite exact (AMD Lite picture)</text>
+<path class="bar g-ours" d="M250,389 h240.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-240.2 Z"><title>Cyboman Lite exact (AMD Lite picture): 120 px</title></path>
+<text class="val" x="500.2" y="399">120</text>
+<text class="rowlbl" x="242" y="419" text-anchor="end">AMD FSR 4.1.2 Lite</text>
+<path class="bar g-amd" d="M250,409 h240.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-240.2 Z"><title>AMD FSR 4.1.2 Lite: 120 px</title></path>
+<text class="val" x="500.2" y="419">120</text>
+<text class="rowlbl" x="242" y="439" text-anchor="end">AMD FSR 4.1.2</text>
+<path class="bar g-amd" d="M250,429 h253.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-253.3 Z"><title>AMD FSR 4.1.2: 126 px</title></path>
+<text class="val" x="513.3" y="439">126</text>
+<text class="rowlbl" x="242" y="459" text-anchor="end">Cyboman exact (AMD 4.1.2 picture)</text>
+<path class="bar g-ours" d="M250,449 h253.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-253.3 Z"><title>Cyboman exact (AMD 4.1.2 picture): 126 px</title></path>
+<text class="val" x="513.3" y="459">126</text>
+<text class="rowlbl" x="242" y="479" text-anchor="end">Cyboman beta Full Quality /2.5</text>
+<path class="bar g-beta" d="M250,469 h266.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-266.1 Z"><title>Cyboman beta Full Quality /2.5: 133 px</title></path>
+<text class="val" x="526.1" y="479">133</text>
+<text class="rowlbl" x="242" y="499" text-anchor="end">NVIDIA DLSS M (d4r)</text>
+<path class="bar g-other" d="M250,489 h398.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-398.5 Z"><title>NVIDIA DLSS M (d4r): 198 px</title></path>
+<text class="val" x="658.5" y="499">198</text>
+<text class="rowlbl" x="242" y="519" text-anchor="end">AMD FSR 3.1.5</text>
+<path class="bar g-amd" d="M250,509 h406.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-406.0 Z"><title>AMD FSR 3.1.5: 202 px</title></path>
+<text class="val" x="666.0" y="519">202</text>
+<line class="axis" x1="250" x2="250" y1="4" y2="526"/></svg></div>
+<div class="card"><h2>Bright specks vs the reference at 1080p</h2><p class="sub">Pixels much brighter than the reference, per frame, mean over 14 clips. Lower is better.</p><div class="legend"><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="5" class="pt g-beta"><title>Cyboman beta 4 settings (unreleased)</title></circle></svg>Cyboman beta 4 settings (unreleased)</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><circle cx="0.0" cy="0.0" r="4.5" fill="none" class="pt g-ours"><title>Earlier Cyboman releases</title></circle></svg>Earlier Cyboman releases</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><rect x="-4.5" y="-4.5" width="9" height="9" rx="1.5" class="pt g-amd"><title>AMD FSR</title></rect></svg>AMD FSR</span><span class="li"><svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M0.0,-6.0 L5.5,4.0 L-5.5,4.0 Z" class="pt g-other"><title>Other upscalers</title></path></svg>Other upscalers</span></div><svg viewBox="0 0 720 550" role="img" aria-label="Bright specks vs reference">
+<text class="rowlbl" x="242" y="19" text-anchor="end">Cyboman beta Full /5, skip 2</text>
+<path class="bar g-beta" d="M250,9 h60.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-60.3 Z"><title>Cyboman beta Full /5, skip 2: 182 px</title></path>
+<text class="val" x="320.3" y="19">182</text>
+<text class="rowlbl" x="242" y="39" text-anchor="end">Cyboman beta Lite /5, skip 2</text>
+<path class="bar g-beta" d="M250,29 h62.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-62.6 Z"><title>Cyboman beta Lite /5, skip 2: 188 px</title></path>
+<text class="val" x="322.6" y="39">188</text>
+<text class="rowlbl" x="242" y="59" text-anchor="end">Cyboman beta Full /5</text>
+<path class="bar g-beta" d="M250,49 h62.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-62.8 Z"><title>Cyboman beta Full /5: 189 px</title></path>
+<text class="val" x="322.8" y="59">189</text>
+<text class="rowlbl" x="242" y="79" text-anchor="end">Cyboman beta Lite /5</text>
+<path class="bar g-beta" d="M250,69 h67.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-67.7 Z"><title>Cyboman beta Lite /5: 203 px</title></path>
+<text class="val" x="327.7" y="79">203</text>
+<text class="rowlbl" x="242" y="99" text-anchor="end">Cyboman beta Full /4</text>
+<path class="bar g-beta" d="M250,89 h113.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-113.3 Z"><title>Cyboman beta Full /4: 332 px</title></path>
+<text class="val" x="373.3" y="99">332</text>
+<text class="rowlbl" x="242" y="119" text-anchor="end">Cyboman beta Lite /4</text>
+<path class="bar g-beta" d="M250,109 h113.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-113.8 Z"><title>Cyboman beta Lite /4: 333 px</title></path>
+<text class="val" x="373.8" y="119">333</text>
+<text class="rowlbl" x="242" y="139" text-anchor="end">Cyboman beta Full auto, skip 2</text>
+<path class="bar g-beta" d="M250,129 h136.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-136.7 Z"><title>Cyboman beta Full auto, skip 2: 398 px</title></path>
+<text class="val" x="396.7" y="139">398</text>
+<text class="rowlbl" x="242" y="159" text-anchor="end">Cyboman beta Lite auto, skip 2</text>
+<path class="bar g-beta" d="M250,149 h137.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-137.7 Z"><title>Cyboman beta Lite auto, skip 2: 401 px</title></path>
+<text class="val" x="397.7" y="159">401</text>
+<text class="rowlbl" x="242" y="179" text-anchor="end">Cyboman beta Lite /3.5</text>
+<path class="bar g-beta" d="M250,169 h142.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-142.2 Z"><title>Cyboman beta Lite /3.5: 413 px</title></path>
+<text class="val" x="402.2" y="179">413</text>
+<text class="rowlbl" x="242" y="199" text-anchor="end">Cyboman lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,189 h154.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-154.3 Z"><title>Cyboman lossy (dll-2026-11-22): 448 px</title></path>
+<text class="val" x="414.3" y="199">448</text>
+<text class="rowlbl" x="242" y="219" text-anchor="end">Cyboman Lite lossy (dll-2026-11-22)</text>
+<path class="bar g-ours" d="M250,209 h164.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-164.3 Z"><title>Cyboman Lite lossy (dll-2026-11-22): 476 px</title></path>
+<text class="val" x="424.3" y="219">476</text>
+<text class="rowlbl" x="242" y="239" text-anchor="end">Intel XeSS 2.0.2</text>
+<path class="bar g-other" d="M250,229 h170.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-170.1 Z"><title>Intel XeSS 2.0.2: 492 px</title></path>
+<text class="val" x="430.1" y="239">492</text>
+<text class="rowlbl" x="242" y="259" text-anchor="end">Cyboman beta Full auto</text>
+<path class="bar g-beta" d="M250,249 h170.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-170.5 Z"><title>Cyboman beta Full auto: 493 px</title></path>
+<text class="val" x="430.5" y="259">493</text>
+<text class="rowlbl" x="242" y="279" text-anchor="end">Cyboman beta Lite auto</text>
+<path class="bar g-beta" d="M250,269 h175.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-175.5 Z"><title>Cyboman beta Lite auto: 507 px</title></path>
+<text class="val" x="435.5" y="279">507</text>
+<text class="rowlbl" x="242" y="299" text-anchor="end">Cyboman beta Lite Quality /2.5</text>
+<path class="bar g-beta" d="M250,289 h195.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-195.3 Z"><title>Cyboman beta Lite Quality /2.5: 563 px</title></path>
+<text class="val" x="455.3" y="299">563</text>
+<text class="rowlbl" x="242" y="319" text-anchor="end">Cyboman beta Full Quality /2.5</text>
+<path class="bar g-beta" d="M250,309 h220.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-220.5 Z"><title>Cyboman beta Full Quality /2.5: 635 px</title></path>
+<text class="val" x="480.5" y="319">635</text>
+<text class="rowlbl" x="242" y="339" text-anchor="end">Cyboman Lite exact (AMD Lite picture)</text>
+<path class="bar g-ours" d="M250,329 h237.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-237.7 Z"><title>Cyboman Lite exact (AMD Lite picture): 683 px</title></path>
+<text class="val" x="497.7" y="339">683</text>
+<text class="rowlbl" x="242" y="359" text-anchor="end">AMD FSR 4.1.2 Lite</text>
+<path class="bar g-amd" d="M250,349 h237.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-237.7 Z"><title>AMD FSR 4.1.2 Lite: 683 px</title></path>
+<text class="val" x="497.7" y="359">683</text>
+<text class="rowlbl" x="242" y="379" text-anchor="end">HelixSR 3.3.0 K</text>
+<path class="bar g-other" d="M250,369 h243.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-243.1 Z"><title>HelixSR 3.3.0 K: 699 px</title></path>
+<text class="val" x="503.1" y="379">699</text>
+<text class="rowlbl" x="242" y="399" text-anchor="end">HelixSR 3.3.0 E</text>
+<path class="bar g-other" d="M250,389 h244.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-244.3 Z"><title>HelixSR 3.3.0 E: 702 px</title></path>
+<text class="val" x="504.3" y="399">702</text>
+<text class="rowlbl" x="242" y="419" text-anchor="end">AMD FSR 3.1.5</text>
+<path class="bar g-amd" d="M250,409 h245.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-245.3 Z"><title>AMD FSR 3.1.5: 705 px</title></path>
+<text class="val" x="505.3" y="419">705</text>
+<text class="rowlbl" x="242" y="439" text-anchor="end">AMD FSR 4.1.2</text>
+<path class="bar g-amd" d="M250,429 h267.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-267.6 Z"><title>AMD FSR 4.1.2: 768 px</title></path>
+<text class="val" x="527.6" y="439">768</text>
+<text class="rowlbl" x="242" y="459" text-anchor="end">Cyboman exact (AMD 4.1.2 picture)</text>
+<path class="bar g-ours" d="M250,449 h267.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-267.6 Z"><title>Cyboman exact (AMD 4.1.2 picture): 768 px</title></path>
+<text class="val" x="527.6" y="459">768</text>
+<text class="rowlbl" x="242" y="479" text-anchor="end">NVIDIA DLSS E (d4r)</text>
+<path class="bar g-other" d="M250,469 h282.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-282.6 Z"><title>NVIDIA DLSS E (d4r): 810 px</title></path>
+<text class="val" x="542.6" y="479">810</text>
+<text class="rowlbl" x="242" y="499" text-anchor="end">NVIDIA DLSS K (d4r)</text>
+<path class="bar g-other" d="M250,489 h288.6 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-288.6 Z"><title>NVIDIA DLSS K (d4r): 827 px</title></path>
+<text class="val" x="548.6" y="499">827</text>
+<text class="rowlbl" x="242" y="519" text-anchor="end">NVIDIA DLSS M (d4r)</text>
+<path class="bar g-other" d="M250,509 h406.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-406.0 Z"><title>NVIDIA DLSS M (d4r): 1159 px</title></path>
+<text class="val" x="666.0" y="519">1159</text>
+<line class="axis" x1="250" x2="250" y1="4" y2="526"/></svg></div>
+<details><summary>All figures as a table</summary><div class="card"><table><thead><tr><th>Upscaler</th><th>1080p ms</th><th>1440p ms</th><th>4K ms</th><th>1080p dB</th><th>dark specks</th><th>white specks</th><th>4K specks</th></tr></thead><tbody><tr><td>AMD FSR 4.1.2</td><td>1.014</td><td>2.147</td><td>4.875</td><td>39.11</td><td>126</td><td>768</td><td>338</td></tr><tr><td>Cyboman exact (AMD 4.1.2 picture)</td><td>0.854</td><td>1.408</td><td>3.114</td><td>39.11</td><td>126</td><td>768</td><td>338</td></tr><tr><td>Cyboman Lite exact (AMD Lite picture)</td><td>0.469</td><td>0.811</td><td>1.815</td><td>38.94</td><td>120</td><td>683</td><td>257</td></tr><tr><td>AMD FSR 4.1.2 Lite</td><td>0.552</td><td>0.987</td><td>1.992</td><td>38.94</td><td>120</td><td>683</td><td>257</td></tr><tr><td>Cyboman beta Full Quality /2.5</td><td>0.677</td><td>1.130</td><td>2.453</td><td>38.91</td><td>133</td><td>635</td><td>198</td></tr><tr><td>Cyboman beta Lite Quality /2.5</td><td>0.403</td><td>0.694</td><td>1.529</td><td>38.82</td><td>115</td><td>563</td><td>157</td></tr><tr><td>Cyboman beta Full auto</td><td>0.548</td><td>0.936</td><td>1.922</td><td>38.80</td><td>108</td><td>493</td><td>131</td></tr><tr><td>Cyboman lossy (dll-2026-11-22)</td><td>0.612</td><td>1.015</td><td>2.195</td><td>38.79</td><td>108</td><td>448</td><td>212</td></tr><tr><td>Cyboman beta Lite auto</td><td>0.370</td><td>0.586</td><td>1.254</td><td>38.77</td><td>103</td><td>507</td><td>107</td></tr><tr><td>Intel XeSS 2.0.2</td><td>0.810</td><td>1.620</td><td>3.259</td><td>38.76</td><td>61</td><td>492</td><td>712</td></tr><tr><td>Cyboman beta Full auto, skip 2</td><td>0.381</td><td>0.670</td><td>1.403</td><td>38.73</td><td>113</td><td>398</td><td>146</td></tr><tr><td>Cyboman beta Lite auto, skip 2</td><td>0.293</td><td>0.492</td><td>1.071</td><td>38.65</td><td>115</td><td>401</td><td>127</td></tr><tr><td>Cyboman Lite lossy (dll-2026-11-22)</td><td>0.412</td><td>0.723</td><td>1.570</td><td>38.64</td><td>113</td><td>476</td><td>179</td></tr><tr><td>Cyboman beta Lite /3.5</td><td>0.292</td><td>0.513</td><td>1.108</td><td>38.54</td><td>84</td><td>413</td><td>102</td></tr><tr><td>NVIDIA DLSS E (d4r)</td><td>1.255</td><td>1.768</td><td>3.880</td><td>38.54</td><td>49</td><td>810</td><td>303</td></tr><tr><td>NVIDIA DLSS K (d4r)</td><td>1.073</td><td>1.921</td><td>3.879</td><td>38.46</td><td>52</td><td>827</td><td>702</td></tr><tr><td>Cyboman beta Full /4</td><td>0.420</td><td>0.671</td><td>1.404</td><td>38.43</td><td>77</td><td>332</td><td>64</td></tr><tr><td>HelixSR 3.3.0 E</td><td>0.517</td><td>0.863</td><td>2.027</td><td>38.38</td><td>32</td><td>702</td><td>103</td></tr><tr><td>Cyboman beta Lite /4</td><td>0.260</td><td>0.449</td><td>1.024</td><td>38.37</td><td>62</td><td>333</td><td>58</td></tr><tr><td>HelixSR 3.3.0 K</td><td>1.556</td><td>2.560</td><td>5.258</td><td>38.33</td><td>34</td><td>699</td><td>290</td></tr><tr><td>NVIDIA DLSS M (d4r)</td><td>2.905</td><td>5.072</td><td>11.501</td><td>38.31</td><td>198</td><td>1159</td><td>655</td></tr><tr><td>Cyboman beta Lite /5</td><td>0.222</td><td>0.385</td><td>0.907</td><td>37.86</td><td>39</td><td>203</td><td>21</td></tr><tr><td>Cyboman beta Full /5, skip 2</td><td>0.271</td><td>0.458</td><td>0.993</td><td>37.85</td><td>65</td><td>182</td><td>33</td></tr><tr><td>Cyboman beta Full /5</td><td>0.338</td><td>0.535</td><td>1.141</td><td>37.84</td><td>57</td><td>189</td><td>25</td></tr><tr><td>Cyboman beta Lite /5, skip 2</td><td>0.211</td><td>0.382</td><td>0.881</td><td>37.75</td><td>57</td><td>188</td><td>34</td></tr><tr><td>AMD FSR 3.1.5</td><td>0.285</td><td>0.498</td><td>1.146</td><td>36.59</td><td>202</td><td>705</td><td>130</td></tr></tbody></table></div></details></body></html>

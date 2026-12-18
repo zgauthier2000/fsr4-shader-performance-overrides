@@ -261,6 +261,7 @@ If it does not get faster: [Linux guide](docs/linux.md).
 |---|---|
 | [What's moving](docs/whats-moving.md) | what the project is working on now, and which cards are most wanted in the timing kit |
 | [Vote for games](https://zgauthier2000.github.io/fsr4-shader-performance-overrides/vote/) | which games the project should record and test with next |
+| [Upscaler benchmarks](https://zgauthier2000.github.io/fsr4-shader-performance-overrides/benchmarks/) | speed and accuracy of this project's builds, the unreleased Cyboman beta 4 settings, AMD FSR 4.1.2, NVIDIA DLSS, Intel XeSS and HelixSR on 14 game clips |
 | [Which GPUs use the project](https://zgauthier2000.github.io/fsr4-shader-performance-overrides/gpus/) | which cards send timing kit reports, and which GPU families download the builds |
 | [What to expect in detail](docs/what-to-expect.md) | speed per card and size, other graphics chips, older builds, one game as an example |
 | [All results](docs/results.md) | every game measured, benchmark pages with screenshots |
