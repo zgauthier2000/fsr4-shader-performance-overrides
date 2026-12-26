@@ -23,7 +23,7 @@ for m, r in R.items():
     if m in DROP or r.get('ms_3840x2160') is None: continue
     rows.append(dict(m=m, g=group(m), name=NAMES.get(m, r['name']), t1=r['ms_1920x1080'], t2=r['ms_2560x1440'], t4=r['ms_3840x2160'],
                      db=r['1k_db_ref'], dark=r['1k_dark'], white=r['1k_white'], sp=r['4k_specks'], ch=r['1k_change'], same=r.get('same_as')))
-GN = {'beta': 'Cyboman beta 4 settings (unreleased)', 'ours': 'Earlier Cyboman releases', 'amd': 'AMD FSR', 'other': 'Other upscalers'}
+GN = {'beta': 'Cyboman beta 4 settings', 'ours': 'Earlier Cyboman releases', 'amd': 'AMD FSR', 'other': 'Other upscalers'}
 LABEL = {'amd411', 'lite', 'dlss_K', 'dlss_M', 'dlss_E', 'xess', 'hlx_e', 'hlx_k', 'b_L_a_0', 'b_F_a_0', 'b_L_5_0', 'b_L_4_0', 'lossy', 'exact', 'exactl', 'b_F_2.5_0', 'l3'}
 esc = html.escape
 def tip(r):
@@ -115,7 +115,7 @@ table = '<table><thead><tr><th>Upscaler</th><th>1080p ms</th><th>1440p ms</th><t
 CAVEAT = ('Measured on one machine: RX 7800 XT, Linux, Proton, Mesa RADV. Times: the timing kit, median of 3 rounds, moving scene. Accuracy: 14 captured game clips '
           '(Cyberpunk 2077, Elden Ring, Stellar Blade, Shadow of the Tomb Raider, Black Myth: Wukong benchmark), frames 54-59 after a reset, against a reference made from '
           'the 4K outputs of FSR 4.1.2, DLSS K and XeSS scaled down to 1080p; that reference leans toward its three members. NVIDIA DLSS runs through d4r on this AMD card, not on NVIDIA hardware; its times say nothing about RTX cards. '
-          'Cyboman beta 4 is unreleased.')
+          'Cyboman beta 4 is a prerelease (beta-lossy-2026-12-26): its accuracy and specks were measured with that build; its times are those of beta 3, which beta 4 matched within about 1% in a separate test.')
 CSS = '''
 .viz-root{color-scheme:light;--surface-1:#fff;--page:#f9f9f9;--text-primary:#191919;--text-secondary:#666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--s2:#f47230;--s3:#00b894;
  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text-primary);margin:0;padding:24px}
