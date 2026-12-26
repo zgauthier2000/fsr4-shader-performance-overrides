@@ -1,0 +1,5 @@
+name = "Cyboman FSR 4 (beta)"
+version = "0.4.0"
+author = "cyboman"
+description = "Runs the Cyboman FSR 4 beta in place of AMD's upscaler DLL. Lossy by default: the picture is not AMD's. Insert opens its menu."
+library = "libcyboman_fsr.so"

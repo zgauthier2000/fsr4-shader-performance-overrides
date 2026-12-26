@@ -50,6 +50,29 @@ float3 itm(float3 v) { return max((exp2(max(v, 0.0) * 12.28870391845703125) - 1.
 #define NX 8
 #define NY 8
 #endif
+#ifdef THINL
+// (2026-12-22, thin wires) thin-line exception to the motion clamp: history brighter than the new frame's 3x3 range is kept when it forms a thin line in the history
+// (both neighbors along one of 4 directions also bright, both neighbors TLD pixels across it not), so a sub-pixel wire the new samples miss keeps its built-up
+// brightness while panning. An isolated speck has no bright neighbors along any direction; a wide bright area or edge has a bright side across. Luma, log units.
+#ifndef TLD
+#define TLD 2
+#endif
+#ifndef TLCAP
+#define TLCAP 100.0
+#endif
+float tlY(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
+bool thinLine(float2 hp, float2 OUTS, float thr) {
+  int2 c = int2(round(hp)), mxo = int2(OUTS) - 1; bool r = false;
+  [unroll] for (int k = 0; k < 4; k++) { int2 a = k == 0 ? int2(1, 0) : k == 1 ? int2(0, 1) : k == 2 ? int2(1, 1) : int2(1, -1); int2 p = int2(-a.y, a.x);
+    float a0 = tlY(tHist.Load(int3(clamp(c + a, 0, mxo), 0)).rgb), a1 = tlY(tHist.Load(int3(clamp(c - a, 0, mxo), 0)).rgb);
+    float p0 = tlY(tHist.Load(int3(clamp(c + TLD * p, 0, mxo), 0)).rgb), p1 = tlY(tHist.Load(int3(clamp(c - TLD * p, 0, mxo), 0)).rgb);
+#ifdef TLLONG
+    float a2 = tlY(tHist.Load(int3(clamp(c + 2 * a, 0, mxo), 0)).rgb), a3 = tlY(tHist.Load(int3(clamp(c - 2 * a, 0, mxo), 0)).rgb); a0 = min(a0, a2); a1 = min(a1, a3);      // a longer line: 5 pixels
+#endif
+    r = r || (min(a0, a1) > thr && max(p0, p1) < thr); }
+  return r; }
+#endif
+
 #ifdef WS
 [WaveSize(WS)]
 #endif
@@ -200,7 +223,11 @@ float3 itm(float3 v) { return max((exp2(max(v, 0.0) * 12.28870391845703125) - 1.
 #endif
       } }      // (12-03) part of the ghost fix set (rule mask bit 1)
 #endif
-    if (c6.x > 0.0 && any(abs(mv * OUTS) > 0.25)) pre = min(max(pre, lo_ - c6.x), hi_ + c6.x);      // ghosts next to moving objects: history held to the new frame's 3x3 colors
+#ifdef THINL
+    if (c6.x > 0.0 && any(abs(mv * OUTS) > 0.25)) { bool tl = any(pre > hi_ + c6.x) && thinLine(hp, OUTS, tlY(hi_) + c6.x); pre = tl ? min(max(pre, lo_ - c6.x), hi_ + TLCAP) : min(max(pre, lo_ - c6.x), hi_ + c6.x); }
+#else
+    if (c6.x > 0.0 && any(abs(mv * OUTS) > 0.25)) pre = min(max(pre, lo_ - c6.x), hi_ + c6.x);
+#endif      // ghosts next to moving objects: history held to the new frame's 3x3 colors
   }
 #if defined(SMP) && defined(CAPSHARE)
   float hL9[9];      // (2026-12-03) the 3x3 history luma, read once for the particle test and the firefly cap's line guard
