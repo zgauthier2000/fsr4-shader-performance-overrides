@@ -17,6 +17,7 @@
 | `conv.py` | DXIL to SPIR-V with [dxil-spirv](https://github.com/HansKristian-Work/dxil-spirv) (commit `85b9a2a` used here) |
 | `exact_assets.tsv`, `extract_exact.py` | the exact builds' shaders are not in this folder: the script copies them out of release `dll-2026-11-22` and checks each by SHA-256 |
 | `build.sh` | builds the DLL |
+| [`linux/`](linux/README.md) | the native Linux library (`.so`) from the same source |
 | [`pengvin/`](pengvin/README.md) | the mod that runs the DLL in PengVIn on Linux |
 
 ## Building
