@@ -13,7 +13,9 @@
 # PQ_ORDER=driver sums in the driver's order = that driver's picture), POSORDER=driver (the postpass's sample position computed in the order of AMD's
 # FSR 4.1.2 RX 6000 driver postpass, which gives that driver's picture), PASS11=rows (compact pass 11, for integrated GPUs), DOT4=split (dot
 # products as product + add, for RDNA2), DOT4=swap (the same RDNA2 fix by putting the constant operand
-# second instead, as FSR 4.1.2 does; faster than split), INTCONV=direct (model passes without our output-scaling rewrite convert their
+# second instead, as FSR 4.1.2 does; faster than split), DOT4=dyn (force packed int8 dot operands dynamic via
+# groupId.x >> 31 across postpass and all model passes, working around AMD's Windows compiler zero-extending
+# constant int8 bytes on Vega and RDNA 1 Navi 10; bit-exact), INTCONV=direct (model passes without our output-scaling rewrite convert their
 # rounded outputs straight to 32-bit integers, as AMD's FSR 4.1.2 RX 7000 driver does; same output), TAPS=0 (keep the branches around the postpass's
 # neighborhood reads), PREPASS=0 / MODEL=0 (leave the prepass / the integer output scaling alone),
 # POSTPASS_SMALL=amd (keep AMD's postpass code in the versions used at 1080p output and below,
@@ -43,7 +45,7 @@ for f in "$src"/*.dxil; do
         *_postpass) script=postpass_lds_dxil.py ;;
         *_prepass) case ${PREPASS:-1} in 1) script=prepass_route_dxil.py ;; hybrid) script=prepass_quad2_dxil.py ;; *) continue ;; esac ;;
         *_pass11) script=zconst_dxil.py; [[ ${PASS11:-1} == rows ]] && script=pass11_stores_dxil.py ;;
-        *_pass[0-9]*) [[ ${MODEL:-1} == 1 ]] || continue; script=model_tail_dxil.py ;;
+        *_pass[0-9]*) [[ ${MODEL:-1} == 1 || ${DOT4:-} == dyn ]] || continue; script=model_tail_dxil.py ;;
         *) continue ;;
     esac
     hash=$(xxd -s 4 -l 16 -p "$f")
@@ -68,7 +70,7 @@ for f in "$src"/*.dxil; do
     # POSTPASS_SMALL=amd: the small output-size class (tensor rows of 962 pixels, 15392 bytes) keeps AMD's postpass.
     # POSTPASS_STORES=amd: every size class keeps AMD's stores.
     if [[ $name == *_postpass ]] && { [[ ${POSTPASS_STORES:-} == amd ]] || { [[ ${POSTPASS_SMALL:-} == amd ]] && grep -q 'i32 15392' "$work/in.ll"; }; }; then
-        [[ ${DOT4:-} == split || ${DOT4:-} == swap || ${TAPS:-1} == 1 || ${MODEL:-1} == 1 || ${SHARE:-1} == 1 ]] || continue          # nothing to change: leave AMD's shader in place
+        [[ ${DOT4:-} == split || ${DOT4:-} == swap || ${DOT4:-} == dyn || ${TAPS:-1} == 1 || ${MODEL:-1} == 1 || ${SHARE:-1} == 1 ]] || continue          # nothing to change: leave AMD's shader in place
         cp "$work/in.ll" "$work/out.ll"
     elif [[ $script == prepass_quad2_dxil.py ]]; then      # PREPASS=hybrid: this tool alone, then straight to assembly (no DCE: AMD's code is all used)
         if ! PQ_LAYOUT=hybrid PQ_ORDER=${PQ_ORDER:-amd} python3 "$here/$script" < "$work/in.ll" > "$work/out.ll" 2>/dev/null; then
@@ -78,15 +80,24 @@ for f in "$src"/*.dxil; do
         hyb=$((${hyb:-0} + 1))
         "$work/dxilasm" "$dxc_dir/lib/libdxcompiler.so" "$work/out.ll" "$out/$hash.dxil" || { echo "FAILED $(basename "$f"): assembly"; failed=$((failed + 1)); continue; }
         echo "$out/$hash.dxil  (prepass, hybrid, ${PQ_ORDER:-amd} order, from $(basename "$f"))"; built=$((built + 1)); continue
+    elif [[ $script == model_tail_dxil.py && ${MODEL:-1} != 1 ]]; then
+        cp "$work/in.ll" "$work/out.ll"
     elif ! python3 "$here/$script" $arg < "$work/in.ll" > "$work/out.ll" 2>/dev/null; then
         # INTCONV=direct: a model pass the output-scaling rewrite leaves alone gets its rounded outputs converted straight to 32-bit integers, as AMD's
         # FSR 4.1.2 RX 7000 driver passes do (bit-exact), then straight to assembly
         if [[ ${INTCONV:-} == direct && $script == model_tail_dxil.py ]] && python3 "$here/i32conv_dxil.py" < "$work/in.ll" > "$work/out.ll" 2>/dev/null; then
+            if [[ ${DOT4:-} == dyn ]]; then
+                python3 "$here/dot4_dyn_dxil.py" < "$work/out.ll" > "$work/out2.ll" 2>/dev/null && mv "$work/out2.ll" "$work/out.ll"
+            fi
             "$work/dxilasm" "$dxc_dir/lib/libdxcompiler.so" "$work/out.ll" "$out/$hash.dxil" || { echo "FAILED $(basename "$f"): assembly"; failed=$((failed + 1)); continue; }
             echo "$out/$hash.dxil  (${name##*_}, direct conversions, from $(basename "$f"))"; built=$((built + 1)); icv=$((${icv:-0} + 1)); continue
         fi
-        [[ $script == model_tail_dxil.py || $script == prepass_route_dxil.py ]] || echo "skipped $(basename "$f"): not the expected structure"
-        continue                                   # a model pass without that code is left alone
+        if [[ ${DOT4:-} == dyn && $script == model_tail_dxil.py ]]; then
+            cp "$work/in.ll" "$work/out.ll"
+        else
+            [[ $script == model_tail_dxil.py || $script == prepass_route_dxil.py ]] || echo "skipped $(basename "$f"): not the expected structure"
+            continue                                   # a model pass without that code is left alone
+        fi
     fi
     if [[ ${SHARE:-1} == 1 && $name == *_postpass ]]; then      # SHARE=1 (the default since release dll-2026-10-15; SHARE=0 as before): color taps converted once per thread
         python3 "$here/postpass_sharetaps_dxil.py" < "$work/out.ll" > "$work/out2.ll" || { echo "FAILED $(basename "$f"): shared taps"; failed=$((failed + 1)); continue; }
@@ -110,6 +121,11 @@ for f in "$src"/*.dxil; do
     # last: take out the code the rewrites replaced but left in place, so the driver need not (DCE=0 leaves it in)
     if [[ ${DCE:-1} == 1 ]]; then
         python3 "$here/dce_dxil.py" < "$work/out.ll" > "$work/out2.ll" 2>/dev/null || { echo "FAILED $(basename "$f"): unused code could not be removed"; failed=$((failed + 1)); continue; }
+        mv "$work/out2.ll" "$work/out.ll"
+    fi
+    # DOT4=dyn: force packed int8 dot operands dynamic via groupId.x >> 31 (bit-exact; works around Vega / RDNA 1 Navi 10 Windows compiler miscompile).
+    if [[ ${DOT4:-} == dyn && ( $name == *_postpass || $name == *_pass[0-9]* ) ]]; then
+        python3 "$here/dot4_dyn_dxil.py" < "$work/out.ll" > "$work/out2.ll" 2>/dev/null || { echo "FAILED $(basename "$f"): dot4_dyn"; failed=$((failed + 1)); continue; }
         mv "$work/out2.ll" "$work/out.ll"
     fi
     "$work/dxilasm" "$dxc_dir/lib/libdxcompiler.so" "$work/out.ll" "$out/$hash.dxil"
