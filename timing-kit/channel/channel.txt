@@ -1,25 +1,25 @@
 fsr4-kit-channel 1
-serial 47
-pack.windows.serial 47
-pack.windows.version 2026-12-26w
-pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-26w.pack
-pack.windows.size 26734611
-pack.windows.sha256 bc84486f7510a5f873dfdd8ce924f35a77127b1549901978a7e690fb770a6bf4
+serial 49
+pack.windows.serial 49
+pack.windows.version 2026-12-28bw
+pack.windows.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-28bw.pack
+pack.windows.size 27770925
+pack.windows.sha256 3ce23e081366997630e4f054046077cf5139e441621d5e1a9211fe43753b92bc
 pack.windows.min_build 4
 pack.windows.busy none
-pack.windows.passes vk-amd-412-reference,vk-b4-exact-r3-test,vk-b4-exact-r2-test,vk-b4-exact-w32-test,vk-b4-exact-w64-test,vk-b4-lossy-lite-test
+pack.windows.passes vk-amd-412-reference,vk-b4-exact-r3-test,vk-wait-full-test,vk-load-full-test,vk-b4-exact-lite-test,vk-load-lite-test
 pack.windows.passes_auto 1
-pack.linux.serial 47
-pack.linux.version 2026-12-26l
-pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-26l.pack
-pack.linux.size 26734611
-pack.linux.sha256 d86f005922a98923a649d272845b83b2c21f4806d4373010bdd03f2b3aff8d75
+pack.linux.serial 49
+pack.linux.version 2026-12-28bl
+pack.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/dlls-2026-12-28bl.pack
+pack.linux.size 27770925
+pack.linux.sha256 a0a2037eff99dc940fd2b716b5eef9136341487576a7106329b72341ed2e0168
 pack.linux.min_build 4
 pack.linux.busy none
-pack.linux.passes vk-amd-412-reference,vk-b4-exact-r3-test,vk-b4-exact-r2-test,vk-b4-exact-w32-test,vk-b4-exact-w64-test,vk-b4-lossy-lite-test
+pack.linux.passes vk-amd-412-reference,vk-b4-exact-r3-test,vk-wait-full-test,vk-load-full-test,vk-b4-exact-lite-test,vk-load-lite-test
 pack.linux.passes_auto 1
-pack.windows.note New: Vulkan tests. The vk-b4 builds time this project's Vulkan upscaler (beta 4) in forms made for different Radeon families and with fixed shader widths, next to AMD's own Vulkan DLL and the DirectX 12 builds. The results decide whether special forms per card family are worth making. Wanted most: Radeon RX 6000 and RX 7000 cards on Windows, and built-in graphics (Steam Deck, 680M, 780M, 890M). The Vulkan tests run on RX 6000 and RX 7000 class Radeon graphics; other cards run the DirectX 12 tests. A line that says a Vulkan test FAILED is useful too, please send it. The pictures of the vk-b4 builds are not meaningful. The five beta tests of the last pack are done and gone, thank you.
-pack.linux.note New: Vulkan tests. The vk-b4 builds time this project's Vulkan upscaler (beta 4) in forms made for different Radeon families and with fixed shader widths, next to AMD's own Vulkan DLL and the DirectX 12 builds. The results decide whether special forms per card family are worth making. Wanted most: Radeon RX 6000 and RX 7000 cards on Windows, and built-in graphics (Steam Deck, 680M, 780M, 890M). The Vulkan tests run on RX 6000 and RX 7000 class Radeon graphics; other cards run the DirectX 12 tests. A line that says a Vulkan test FAILED is useful too, please send it. The pictures of the vk-b4 builds are not meaningful. The five beta tests of the last pack are done and gone, thank you.
+pack.windows.note New: DirectX 12 beta tests. lt189-test and lt192-test are beta 3 of the lossy builds, lt190-test and lt193-test are beta 4 (Lite and Full, network grid / 3, frame skip off). They compare the two betas under equal conditions. lt191-test and lt194-test are beta 4 with its thin-line check forced on everywhere, the worst case for its cost, not a build anyone gets. Wanted most: built-in graphics (780M, 880M, 890M, 680M, Steam Deck) and small cards. The pictures of these six are not meaningful. New Vulkan tests: vk-wait-full-test and vk-wait-lite-test wait less between passes, vk-load-full-test and vk-load-lite-test read memory in larger pieces. They look for speed in the Vulkan exact builds. Wanted most: Windows PCs with RX 6000 or RX 7000 class Radeon graphics, which run them; other cards run the DirectX 12 tests.
+pack.linux.note New: DirectX 12 beta tests. lt189-test and lt192-test are beta 3 of the lossy builds, lt190-test and lt193-test are beta 4 (Lite and Full, network grid / 3, frame skip off). They compare the two betas under equal conditions. lt191-test and lt194-test are beta 4 with its thin-line check forced on everywhere, the worst case for its cost, not a build anyone gets. Wanted most: built-in graphics (780M, 880M, 890M, 680M, Steam Deck) and small cards. The pictures of these six are not meaningful. New Vulkan tests: vk-wait-full-test and vk-wait-lite-test wait less between passes, vk-load-full-test and vk-load-lite-test read memory in larger pieces. They look for speed in the Vulkan exact builds. Wanted most: Windows PCs with RX 6000 or RX 7000 class Radeon graphics, which run them; other cards run the DirectX 12 tests.
 music.serial 5
 music.version 2026-11-24
 music.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-11-14/music-2026-11-24.zip
@@ -34,4 +34,4 @@ program.linux.version 2026-12-04
 program.linux.url https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/download/timing-kit-2026-12-04/fsr4-timing-kit-linux-2026-12-04.tar.gz
 program.note This version times a test pack's listed builds pass by pass on its own when the pack asks for it (no option needed), shows a new kit version in a frame and offers to open its page, and stores a random number so that results sent from the same PC can be grouped (nothing about you or your PC).
 message Kit 2026-12-04 is the newest version. Older kits still run the current tests, but this one also times them pass by pass without any option: https://github.com/zgauthier2000/fsr4-shader-performance-overrides/releases/tag/timing-kit-2026-12-04
-sig ba95a545c201e8cd9116503341dfc63ffb9501d72275df3504b9c1b62e7fa22636bb2254ab86f124107b137b8d2e03304cfc8f8e60a8c44be21182d75af17f07
+sig f0232a90c780d46a93933735495452c95290c6a158fb3f9bb3d9a0413bf3628e23026b39617cc1bb23555d35250e9043b4d47b21ae309a82caa9ced1fff46e06
